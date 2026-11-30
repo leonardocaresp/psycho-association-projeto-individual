@@ -66,7 +66,9 @@
 
     <div class="bottom-container">
       <div id="div_contador_espiritos">0</div>
-
+      <div id="timer"></div>
+      <button onclick="iniciarJogo()">Iniciar Jogo</button>
+      <div class="ocorrencias-container" id="ocorrencias_container"></div>
     </div>
 
 
@@ -76,118 +78,18 @@
 </html>
 <script>
 
-  function teclarAtaques() {
-    document.addEventListener("keyup", mecanicaTeclar)
-  }
-
-  const mecanicaTeclar = (event) => {
-
-      teclasDigitadas += (event.key).toUpperCase()
-      console.log('Teclas digitadas: ' + teclasDigitadas)
-
-      let divsTeclas = document.querySelectorAll('.key')
-
-      console.log(divsTeclas)
-
-      for (let i = 0; i < teclasDigitadas.length; i++) {
-        let teclaDaDiv = divsTeclas[i].innerHTML
-
-        //acertei a tecla
-        if (vida_espirito.value > 0) {
-
-            console.log('teclaDaDiv: ' + teclaDaDiv)
-            console.log('teclasDigitadas: ' + teclasDigitadas)
-            console.log('teclasAtuais: ' + teclasAtuais)
-
-          if (teclasDigitadas[i] == teclaDaDiv) {
-          console.log(divsTeclas[i].classList.contains('key-right'))
-            
-            if (!divsTeclas[i].classList.contains('key-right')) {
-              console.log('ENTREI NESSE IF AQUIR')
-              divsTeclas[i].classList.add('key-right')
-            }
-
-            //errei a tecla
-          } else {
-
-            for (let i = 0; i < divsTeclas.length; i++) {
-              divsTeclas[i].classList.remove('key-right')
-            }
-
-            teclasDigitadas = ''
-            break;
-          }
-
-          //se eu terminei o combo e dei um hit
-          if (teclasDigitadas == teclasAtuais.toUpperCase()) {
-
-            const body = document.querySelector('body')
-            body.classList.add('tremida-elemento')
-
-            vida_espirito.value -= 25
-            contadorTeclas++
-            teclasAtuais = arrayTeclas[contadorTeclas]
-            div_keys.innerHTML = ''
-            teclasDigitadas = ''
-
-            setTimeout(() => {
-              body.classList.remove('tremida-elemento')
-            }, 1000)
-
-            if (vida_espirito.value > 0) {
-
-              carregarTeclas()
-            
-              //se o espirito morreu
-            } else {
-              setTimeout(() => {
-                
-                document.querySelector('.card').remove()
-                contadorTeclas = 0
-                qtdEspiritosRestantes--
-
-
-                
-
-                //se ainda tiver espiritos para derrotar
-                if (qtdEspiritosRestantes > 0) {
-                  carregarEspirito()
-                } else {
-                  recarregarEspiritosRestantes()
-                  console.log('Você derrotou todos os espíritos!')
-                  qtdEspiritosRestantes = 0
-                  espiritosSelecionados = []
-                  arrayTeclas = []
-                  teclasAtuais = ''
-                  contadorTeclas = 0
-                  teclasDigitadas = ''
-                  contadorEspiritos = 0
-                  document.removeEventListener('keyup', mecanicaTeclar)
-                }
-
-              }, 1000)
-            }
-
-          }
-        }
-
-      }
-    }
-
-  teclarAtaques()
-  
   let espiritosPreDefinidos = [
     {
       vida: 50,
       imagem: '../assets/imgs/spirit-2.png',
-      timer: 10,
-      teclas: ['WASD', 'ksdf', 'fska', 'kcsa']
+      teclas: ['WASD', 'ksdf', 'fska', 'kcsa'],
+      timer: 6
     },
     {
       vida: 100,
       imagem: '../assets/imgs/spirit-1.png',
-      timer: 15,
-      teclas: ['WAASSSD', 'SDSAW', 'SDSSSSA', 'AWDS']
+      teclas: ['WAASSSD', 'SDSAW', 'SDSSSSA', 'AWDS'],
+      timer: 10
     }
   ]
 
@@ -198,6 +100,119 @@
   let contadorTeclas = 0
   let teclasDigitadas = ''
   let contadorEspiritos = 0
+  let tempoRestante = 0
+  let espiritosDerrotados = 0
+  let mudarTimer
+
+  function teclarAtaques() {
+    document.addEventListener("keyup", mecanicaTeclar)
+  }
+
+  const mecanicaTeclar = (event) => {
+
+    teclasDigitadas += (event.key).toUpperCase()
+    console.log('Teclas digitadas: ' + teclasDigitadas)
+
+    let divsTeclas = document.querySelectorAll('.key')
+
+    console.log(divsTeclas)
+
+    for (let i = 0; i < teclasDigitadas.length; i++) {
+      let teclaDaDiv = divsTeclas[i].innerHTML
+
+
+      if (vida_espirito.value > 0) {
+
+        console.log('teclaDaDiv: ' + teclaDaDiv)
+        console.log('teclasDigitadas: ' + teclasDigitadas)
+        console.log('teclasAtuais: ' + teclasAtuais)
+
+        //acertei a tecla
+        if (teclasDigitadas[i] == teclaDaDiv) {
+          console.log(divsTeclas[i].classList.contains('key-right'))
+
+          if (!divsTeclas[i].classList.contains('key-right')) {
+            console.log('ENTREI NESSE IF AQUIR')
+            divsTeclas[i].classList.add('key-right')
+
+            //se eu terminei o combo e dei um hit
+            if (teclasDigitadas == teclasAtuais.toUpperCase()) {
+              setTimeout(() => {
+                const inimigo = document.querySelector('.enemy')
+                inimigo.classList.add('tremida-elemento')
+                setTimeout(() => {
+                  inimigo.classList.remove('tremida-elemento')
+                }, 200)
+
+                vida_espirito.value -= 25
+                contadorTeclas++
+                teclasAtuais = arrayTeclas[contadorTeclas]
+                teclasDigitadas = ''
+
+                if (vida_espirito.value > 0) {
+
+                  div_keys.innerHTML = ''
+                  carregarTeclas()
+
+                  //se o espirito morreu
+                } else {
+
+                  setTimeout(() => {
+                    document.querySelector('.card').remove()
+                    contadorTeclas = 0
+                    qtdEspiritosRestantes--
+                    espiritosDerrotados++
+
+                    //se ainda tiver espiritos para derrotar
+                    if (qtdEspiritosRestantes > 0) {
+                      carregarEspirito()
+                    } else {
+                      finalizarJogo()
+                    }
+                  }, 500)
+                  
+                }
+              }, 200)
+            }
+          }
+
+          //errei a tecla
+        } else {
+
+          if (!divsTeclas[i].classList.contains('key-right')) {
+
+            divsTeclas[i].classList.add('key-wrong')
+            divsTeclas[i].classList.add('tremida-elemento')
+
+            setTimeout(() => {
+             divsTeclas[i].classList.remove('tremida-elemento')
+            }, 200)
+
+            // resetando teclas na tela
+            setTimeout(() => {
+              for (let i = 0; i < divsTeclas.length; i++) {
+                divsTeclas[i].classList.remove('key-right')
+                divsTeclas[i].classList.remove('key-wrong')
+              }
+            }, 200)
+          }
+
+          teclasDigitadas = ''
+          break;
+
+        }
+      }
+
+    }
+  }
+
+  function tremerTela(tempo) {
+    const body = document.querySelector('body')
+    body.classList.add('tremida-elemento')
+    setTimeout(() => {
+      body.classList.remove('tremida-elemento')
+    }, tempo)
+  }
 
   function selecionandoEspiritos() {
 
@@ -210,6 +225,8 @@
     for (let i = 0; i < qtdEspiritos; i++) {
       let numeroAleatorio = Math.round(Math.random() * (espiritosPreDefinidos.length - 1))
       let espiritoSelecionado = espiritosPreDefinidos[numeroAleatorio]
+      let espiritoTimer = espiritoSelecionado.timer
+      tempoRestante += espiritoTimer
 
       espiritosSelecionados.push(espiritoSelecionado)
     }
@@ -230,14 +247,12 @@
 
     let vidaEspirito = espiritosSelecionados[contadorEspiritos].vida
     let imagemEspirito = espiritosSelecionados[contadorEspiritos].imagem
-    let tempoEspirito = espiritosSelecionados[contadorEspiritos].timer
 
     containerInferior.innerHTML += `<div class="card">
-        <div id="timer">Você têm: ${tempoEspirito}s<div>
         <div class="spirit-info">
           <span>Espírito ${contadorEspiritos + 1}</span>
           <div class="barra-vida"><progress max="${vidaEspirito}" value="${vidaEspirito}" id="vida_espirito"></progress> </div>
-          <img src="${imagemEspirito}">
+          <img src="${imagemEspirito}" class="enemy">
         </div>
         <div class="keys-order" id="div_keys">
 
@@ -254,25 +269,146 @@
     carregarTeclas()
   }
 
-  
+
 
   function recarregarEspiritosRestantes() {
     div_contador_espiritos.innerHTML = `Espíritos restantes: ${qtdEspiritosRestantes}`
   }
 
+  function iniciarJogo() {
+
+    selecionandoEspiritos()
+    carregarEspirito()
+    teclarAtaques()
+
+    mudarTimer = setInterval(() => {
+
+      if (tempoRestante > 0) {
+        tempoRestante--
+        timer.innerHTML = tempoRestante
+        console.log('-1')
+      } else {
+        finalizarJogo()
+      }
+      
+    }, 1000)
+
+    timer.innerHTML = tempoRestante
+  }
 
 
+  function finalizarJogo() {
+    recarregarEspiritosRestantes()
 
+    clearInterval(mudarTimer)
 
+    if (qtdEspiritosRestantes <= 0) {
+      console.log('Você derrotou todos os espíritos!')
+      qtdEspiritosRestantes = 0
+    } else {
+      console.log('Você falhou!')
+      document.querySelector('.card').remove()
+    }
+    
+    console.log('Espiritos Derrotados: ' + espiritosDerrotados)
+    
+    espiritosSelecionados = []
+    arrayTeclas = []
+    teclasAtuais = ''
+    contadorTeclas = 0
+    teclasDigitadas = ''
+    contadorEspiritos = 0
+    document.removeEventListener('keyup', mecanicaTeclar)
+  }
 
+  listarOcorrencias()
+  
+  function listarOcorrencias() {
+    fetch('/ocorrencias/listar')
+      .then(function (resposta) {
+        if (resposta.status == 204) {
+          return null;
+        }
 
+        if (!resposta.ok) {
+          throw 'Erro ao listar ocorrências';
+        }
 
+        return resposta.json();
+      })
+      .then(function (dados) {
+        if (dados === null) {
+          ocorrencias = [];
+          renderizarOcorrencias([]);
+          return;
+        } else {
+          renderizarOcorrencias(dados)
+        }
+      })
+      .catch(function (erro) {
+        console.log('#ERRO:', erro);
+      });
+  }
 
+  function renderizarOcorrencias(lista) {
+    const container = ocorrencias_container;
+    container.innerHTML = '';
+    const idUsuarioLogado = String(sessionStorage.ID_USUARIO || '');
 
+    if (lista.length === 0) {
+      container.innerHTML = '<p class="empty-message">Nenhuma ocorrência encontrada.</p>';
+      return;
+    }
 
+    for (let i = 0; i < lista.length; i++) {
+      const ocorrencia = lista[i];
+      const card = document.createElement('div');
+      card.className = 'ocorrencia-card';
+      const ehCriador = String(ocorrencia.fk_usuario) === idUsuarioLogado;
 
-  selecionandoEspiritos()
-  carregarEspirito()
+      const classeTipo = obterClasseTipo(ocorrencia.classificacao);
+      const classeStatus = obterClasseStatus(ocorrencia.status);
+      const classificacaoExibicao = obterNomeClassificacao(ocorrencia.classificacao);
+
+      let botoesHtml = '';
+      if (ehCriador) {
+        botoesHtml = `
+          <button class="editar" onclick="abrirPopup(${ocorrencia.idOcorrencia})">EDITAR</button>
+          <button class="excluir" onclick="excluirOcorrencia(${ocorrencia.idOcorrencia})">EXCLUIR</button>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="left">
+          <div class="text">
+            <h4>Caso #${ocorrencia.idOcorrencia}</h4>
+            <p>Registrado por: <span>${escapeHtml(ocorrencia.nomeUsuario)}</span></p>
+            <h2>${escapeHtml(ocorrencia.titulo)} - <span>${escapeHtml(ocorrencia.local)}</span></h2>
+          </div>
+
+          <div class="info">
+            <div class="type ${classeTipo}">
+              ${escapeHtml(classificacaoExibicao).toUpperCase()}
+            </div>
+            <div class="status ${classeStatus}">
+              ${escapeHtml(ocorrencia.status).toUpperCase()}
+            </div>
+          </div>
+
+          <details>
+            <summary>Mais detalhes</summary>
+            <p>${escapeHtml(ocorrencia.descricao)}</p>
+          </details>
+        </div>
+        <div class="right">
+          ${botoesHtml}
+        </div>
+      `;
+
+      container.appendChild(card);
+    }
+  }
+
 
 
 

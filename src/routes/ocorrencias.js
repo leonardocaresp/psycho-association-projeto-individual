@@ -7,6 +7,10 @@ router.get("/listar", function (req, res) {
     ocorrenciaController.listar(req, res);
 });
 
+router.get("/listar/:idUsuario", function (req, res) {
+    ocorrenciaController.listar(req, res);
+});
+
 router.post("/publicar/:idUsuario", function (req, res) {
     ocorrenciaController.publicar(req, res);
 });
@@ -15,7 +19,7 @@ router.put("/editar/:idOcorrencia", function (req, res) {
     ocorrenciaController.editar(req, res);  
 });
 
-router.delete("/deletar/:idOcorrencia", function (req, res) {
+router.delete("/deletar/:idOcorrencia/:idUsuario", function (req, res) {
     ocorrenciaController.deletar(req, res);
 });
 

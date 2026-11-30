@@ -70,16 +70,16 @@
         </div>
         <select id="select_filter_classificacao" name="classificacao">
           <option value="">Todas classificações</option>
-          <option value="poderes-psiquicos">Poderes Psíquicos</option>
-          <option value="espiritos-possessoes">Espíritos e Possessões</option>
-          <option value="organizacoes-psiquicas">Organizações Psíquicas</option>
-          <option value="fenomenos-anomalos">Fenômenos Anômalos</option>
+          <option>Poderes Psíquicos</option>
+          <option>Espíritos e Possessões</option>
+          <option>Organizações Psíquicas</option>
+          <option>Fenômenos Anômalos</option>
         </select>
         <select name="status" id="select_filter_status">
           <option value="">Todos status</option>
-          <option value="Em investigação">Em investigação</option>
-          <option value="Resolvido">Resolvido</option>
-          <option value="Sem explicação">Sem explicação</option>
+          <option>Em investigação</option>
+          <option>Resolvido</option>
+          <option>Sem explicação</option>
         </select>
       </div>
       
@@ -93,22 +93,10 @@
 </html>
 <script>
   const opcoesClassificacao = [
-    {
-      id: 'poderes-psiquicos',
-      nome: 'Poderes Psíquicos'
-    },
-    {
-      id: 'espiritos-possessoes',
-      nome: 'Espíritos e Possessões'
-    },
-    {
-      id: 'organizacoes-psiquicas',
-      nome: 'Organizações Psíquicas'
-    },
-    {
-      id: 'fenomenos-anomalos',
-      nome: 'Fenômenos Anômalos'
-    }
+    'Poderes Psíquicos',
+    'Espíritos e Possessões',
+    'Organizações Psíquicas',
+    'Fenômenos Anômalos'
   ];
 
   const opcoesStatus = [
@@ -132,7 +120,13 @@
   }
 
   function listarOcorrencias() {
-    fetch('/ocorrencias/listar')
+    const idUsuario = sessionStorage.ID_USUARIO;
+    if (!idUsuario) {
+      alert('Usuário não identificado. Faça login novamente.');
+      return;
+    }
+
+    fetch(`/ocorrencias/listar/${idUsuario}`)
       .then(function (resposta) {
         if (resposta.status == 204) {
           return null;
@@ -160,7 +154,7 @@
   }
 
   function aplicarFiltros() {
-    const textoBusca = normalizarTexto(inputBusca.value.trim());
+    const textoBusca = inputBusca.value.trim().toLowerCase();
     const classificacaoSelecionada = selectClassificacaoFiltro.value;
     const statusSelecionado = selectStatusFiltro.value;
 
@@ -182,7 +176,8 @@
   }
 
   function passaBusca(ocorrencia, textoBusca) {
-    const textoCompleto = normalizarTexto(`${ocorrencia.titulo} ${ocorrencia.local} ${ocorrencia.descricao} ${ocorrencia.nomeUsuario}`);
+    const textoCompleto = `${ocorrencia.titulo} ${ocorrencia.local} ${ocorrencia.descricao} ${ocorrencia.nomeUsuario}`
+      .toLowerCase();
     return textoCompleto.includes(textoBusca);
   }
 
@@ -191,7 +186,7 @@
       return true;
     }
 
-    return normalizarClassificacaoId(ocorrencia.classificacao) === classificacaoSelecionada;
+    return ocorrencia.classificacao === classificacaoSelecionada;
   }
 
   function passaStatus(ocorrencia, statusSelecionado) {
@@ -199,19 +194,15 @@
       return true;
     }
 
-    const statusOcorrenciaNormalizado = normalizarTexto(ocorrencia.status);
-    const statusSelecionadoNormalizado = normalizarTexto(statusSelecionado);
-
-    return statusOcorrenciaNormalizado.includes(statusSelecionadoNormalizado);
+    return ocorrencia.status === statusSelecionado;
   }
 
   function renderizarOcorrencias(lista) {
-    const container = ocorrencias_container;
-    container.innerHTML = '';
+    ocorrencias_container.innerHTML = '';
     const idUsuarioLogado = String(sessionStorage.ID_USUARIO || '');
 
     if (lista.length === 0) {
-      container.innerHTML = '<p class="empty-message">Nenhuma ocorrência encontrada.</p>';
+      ocorrencias_container.innerHTML = '<p class="empty-message">Nenhuma ocorrência encontrada.</p>';
       return;
     }
 
@@ -223,7 +214,6 @@
 
       const classeTipo = obterClasseTipo(ocorrencia.classificacao);
       const classeStatus = obterClasseStatus(ocorrencia.status);
-      const classificacaoExibicao = obterNomeClassificacao(ocorrencia.classificacao);
 
       let botoesHtml = '';
       if (ehCriador) {
@@ -243,7 +233,7 @@
 
           <div class="info">
             <div class="type ${classeTipo}">
-              ${escapeHtml(classificacaoExibicao).toUpperCase()}
+              ${escapeHtml(ocorrencia.classificacao).toUpperCase()}
             </div>
             <div class="status ${classeStatus}">
               ${escapeHtml(ocorrencia.status).toUpperCase()}
@@ -260,7 +250,7 @@
         </div>
       `;
 
-      container.appendChild(card);
+      ocorrencias_container.appendChild(card);
     }
   }
 
@@ -305,7 +295,7 @@
 
     if (editando && ocorrenciaAtual) {
       valorTitulo = escapeHtml(ocorrenciaAtual.titulo);
-      valorClassificacao = normalizarClassificacaoId(ocorrenciaAtual.classificacao);
+      valorClassificacao = ocorrenciaAtual.classificacao;
       valorStatus = ocorrenciaAtual.status;
       valorLocal = escapeHtml(ocorrenciaAtual.local);
       valorDescricao = escapeHtml(ocorrenciaAtual.descricao);
@@ -436,14 +426,17 @@
       return;
     }
 
-    fetch(`/ocorrencias/deletar/${idOcorrencia}`, {
+    const idUsuario = sessionStorage.ID_USUARIO;
+    if (!idUsuario) {
+      alert('Usuário não identificado. Faça login novamente.');
+      return;
+    }
+
+    fetch(`/ocorrencias/deletar/${idOcorrencia}/${idUsuario}`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        idUsuario: sessionStorage.ID_USUARIO
-      })
+      }
     })
       .then(function (resposta) {
         if (!resposta.ok) {
@@ -462,117 +455,54 @@
   }
 
   function gerarOpcoesSelect(opcoes, placeholder, valorSelecionado) {
-    let atributoSelecionadoPlaceholder = 'selected';
-    if (valorSelecionado) {
-      atributoSelecionadoPlaceholder = '';
-    }
+    let opcoesHtml = '';
 
-    let opcoesHtml = `<option value="" disabled ${atributoSelecionadoPlaceholder}>${placeholder}</option>`;
+    if (valorSelecionado) {
+      opcoesHtml = `<option value="" disabled>${placeholder}</option>`;
+    } else {
+      opcoesHtml = `<option value="" disabled selected>${placeholder}</option>`;
+    }
 
     for (let i = 0; i < opcoes.length; i++) {
       const opcao = opcoes[i];
-      let valorOpcao = '';
-      let nomeOpcao = '';
-
-      if (typeof opcao === 'string') {
-        valorOpcao = opcao;
-        nomeOpcao = opcao;
-      } else {
-        valorOpcao = opcao.id;
-        nomeOpcao = opcao.nome;
-      }
 
       let selecionado = '';
-      if (valorSelecionado === valorOpcao) {
+      if (valorSelecionado === opcao) {
         selecionado = 'selected';
       }
 
-      opcoesHtml += `<option value="${valorOpcao}" ${selecionado}>${nomeOpcao}</option>`;
+      opcoesHtml += `<option ${selecionado}>${opcao}</option>`;
     }
 
     return opcoesHtml;
   }
 
   function obterClasseTipo(classificacao) {
-    const classificacaoId = normalizarClassificacaoId(classificacao);
-
-    if (classificacaoId === 'espiritos-possessoes') {
+    if (classificacao === 'Espíritos e Possessões') {
       return 'green-bkg';
     }
 
-    if (classificacaoId === 'organizacoes-psiquicas') {
+    if (classificacao === 'Organizações Psíquicas') {
       return 'blue-bkg';
     }
 
-    if (classificacaoId === 'fenomenos-anomalos') {
+    if (classificacao === 'Fenômenos Anômalos') {
       return 'yellow-bkg';
     }
 
     return 'purple-bkg';
   }
 
-  function obterNomeClassificacao(classificacao) {
-    const classificacaoId = normalizarClassificacaoId(classificacao);
-
-    if (classificacaoId === 'poderes-psiquicos') {
-      return 'Poderes Psíquicos';
-    }
-
-    if (classificacaoId === 'espiritos-possessoes') {
-      return 'Espíritos e Possessões';
-    }
-
-    if (classificacaoId === 'organizacoes-psiquicas') {
-      return 'Organizações Psíquicas';
-    }
-
-    if (classificacaoId === 'fenomenos-anomalos') {
-      return 'Fenômenos Anômalos';
-    }
-
-    return classificacao;
-  }
-
-  function normalizarClassificacaoId(classificacao) {
-    const classificacaoNormalizada = normalizarTexto(classificacao);
-
-    if (classificacaoNormalizada === 'poderes psiquicos') {
-      return 'poderes-psiquicos';
-    }
-
-    if (classificacaoNormalizada === 'espiritos e possessoes') {
-      return 'espiritos-possessoes';
-    }
-
-    if (classificacaoNormalizada === 'organizacoes psiquicas') {
-      return 'organizacoes-psiquicas';
-    }
-
-    if (classificacaoNormalizada === 'fenomenos anomalos') {
-      return 'fenomenos-anomalos';
-    }
-
-    return classificacao;
-  }
-
   function obterClasseStatus(status) {
-    const statusNormalizado = normalizarTexto(status);
-
-    if (statusNormalizado.includes('investig')) {
+    if (status === 'Em investigação') {
       return 'em-andamento';
     }
 
-    if (statusNormalizado.includes('resolvid')) {
+    if (status === 'Resolvido') {
       return 'resolvido';
     }
 
     return 'sem-explicacao';
-  }
-
-  function normalizarTexto(texto) {
-    return (texto || '')
-      .toString()
-      .toLowerCase();
   }
 
   function escapeHtml(texto) {
@@ -598,6 +528,7 @@
       return '&#039;';
     });
   }
+
 </script>
 
 

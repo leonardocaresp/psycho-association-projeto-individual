@@ -112,6 +112,14 @@ progress::-moz-progress-bar {
     animation-duration: 0.2s;
 }
 
+.key-wrong {
+    opacity: 1;
+    background-color: red;
+    color: white;
+    animation-name: diminui;
+    animation-duration: 0.2s;
+}
+
 @keyframes diminui {
     0% {
         transform: scale(1.1);

@@ -2,16 +2,18 @@ var ocorrenciaModel = require("../models/ocorrenciaModel");
 
 function classificacaoValida(classificacao) {
     var classificacoesPermitidas = [
-        "poderes-psiquicos",
-        "espiritos-possessoes",
-        "organizacoes-psiquicas",
-        "fenomenos-anomalos"
+        "Poderes Psíquicos",
+        "Espíritos e Possessões",
+        "Organizações Psíquicas",
+        "Fenômenos Anômalos"
     ];
 
     return classificacoesPermitidas.includes(classificacao);
 }
 
 function listar(req, res) {
+    var idUsuario = req.params.idUsuario;
+
     ocorrenciaModel.listar()
         .then(function (resultado) {
             if (resultado.length > 0) {
@@ -120,7 +122,7 @@ function editar(req, res) {
 
 function deletar(req, res) {
     var idOcorrencia = req.params.idOcorrencia;
-    var idUsuario = req.body.idUsuario;
+    var idUsuario = req.params.idUsuario;
 
     if (idOcorrencia == undefined) {
         res.status(403).send("O id da ocorrência está indefinido!");
