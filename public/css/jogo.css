@@ -12,8 +12,11 @@
   flex: 1;
   min-height: 0;
   row-gap: 24px;
-  justify-content: center;
-  align-items: center;
+}
+
+.centraliza {
+    align-items: center;
+    justify-content: center;
 }
 
 .card {
@@ -139,3 +142,214 @@ progress::-moz-progress-bar {
 .tremida-elemento {
   animation: tremida 0.4s ease-in-out;
 }   
+
+.ocorrencias-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: 16px;
+  column-gap: 16px;
+  width: 100%;
+  overflow: visible;
+  padding-bottom: 30px;
+  box-sizing: border-box;
+}
+
+.empty-message {
+  color: var(--azul-escuro);
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.ocorrencia-card {
+  display: flex;
+  background-color: var(--azul-escuro);
+  padding: 24px;
+  clip-path: polygon(0% 0%, 95% 0%, 100% 100%, 0% 100%);
+  transition: 0.2s;
+}
+
+.ocorrencia-card .left {
+  display: flex;
+  flex-direction: column;
+  row-gap: 12px;
+  width: 60%;
+}
+
+.ocorrencia-card .left .text {
+  display: flex;
+  flex-direction: column;
+  row-gap: 2px;
+}
+
+.ocorrencia-card .left .text h4 {
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 14px;
+}
+
+.ocorrencia-card .left .text h2 {
+  font-weight: 600;
+  color: white;
+  font-size: 32px;
+  line-height: 32px;
+}
+
+.ocorrencia-card .left p {
+  font-weight: 400;
+  color: white;
+  font-size: 14px;
+}
+
+.ocorrencia-card .left .text p span {
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.611);
+  font-size: 14px;
+}
+
+.ocorrencia-card .left .text h2 span {
+  font-weight: 300;
+  color: white;
+  font-size: 28px;
+}
+
+.ocorrencia-card .left .info {
+  display: flex;
+  column-gap: 12px;
+}
+
+.ocorrencia-card .left .info .type {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  font-size: 16px;
+  color: var(--azul-escuro);
+  font-weight: 500;
+}
+
+.purple-bkg {
+  background-color: var(--roxo-claro);
+}
+.yellow-bkg {
+  background-color: var(--roxo-claro);
+  color: var(--azul-escuro) !important;
+}
+.green-bkg {
+  background-color: var(--roxo-claro);
+  color: var(--azul-escuro) !important;
+}
+.blue-bkg {
+  background-color: var(--roxo-claro);
+  color: var(--azul-escuro) !important;
+}
+
+.ocorrencia-card .left .info .status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  font-size: 16px;
+  font-weight: 500;
+  border: solid;
+}
+
+.em-andamento {
+  border-color: #FD7D23;
+  color: #FD7D23;
+}
+
+.resolvido {
+  border-color: var(--verde-claro);
+  color: var(--verde-claro);
+}
+
+.sem-explicacao {
+  border-color: #E23235;
+  color: #E23235;
+}
+
+.ocorrencia-card .left details summary {
+  color: var(--rosa-choque);
+  cursor: pointer;
+}
+
+.ocorrencia-card .left details p {
+  color: white;
+  font-size: 18px;
+}
+
+.ocorrencia-card .right {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  column-gap: 24px;
+  width: 40%;
+  padding-right: 5%;
+}
+
+.ocorrencia-card .right button {
+    padding: 2px 24px;
+    color: white;
+    box-shadow: 3px 3px white;
+    transition: 0.8s cubic-bezier(0.08, 0.82, 0.17, 1);
+    cursor: pointer;
+}
+
+.ocorrencia-card .right button:hover {
+    transform: rotate(1deg);
+    filter: brightness(90%);
+    box-shadow: none;
+}
+
+.popup button {
+    padding: 2px 24px;
+    color: white;
+    box-shadow: 3px 3px white;
+    transition: 0.8s cubic-bezier(0.08, 0.82, 0.17, 1);
+    cursor: pointer;
+}
+
+.popup button:hover {
+    transform: rotate(1deg);
+    filter: brightness(90%);
+    box-shadow: none;
+}
+
+.jogar {
+    border: 2px solid white;
+    background-color: var(--roxo-claro);
+}
+
+.voltar {
+    border: solid 2px white;
+    background: none;
+}
+
+.popup-container {
+  position: fixed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.494);
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+}
+
+.popup {
+  display: flex;
+  flex-direction: column;
+  row-gap: 24px;
+  width: 30%;
+  background-color: var(--azul-escuro);
+  border: solid 2px white;
+  color: white;
+  padding: 40px;
+}
+
+.popup .buttons-container {
+    display: flex;
+    column-gap: 24px;
+}

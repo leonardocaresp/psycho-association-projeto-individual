@@ -23,6 +23,40 @@ function listar() {
     return database.executar(instrucaoSql);
 }
 
+function listarJogo(idUsuario) {
+    console.log("ACESSEI O OCORRENCIA MODEL \n\n function listar()");
+    var instrucaoSql = `
+        SELECT
+            o.id AS idOcorrencia,
+            o.titulo,
+            o.classificacao,
+            o.status,
+            o.local,
+            o.descricao,
+            o.fk_usuario,
+            u.nome AS nomeUsuario,
+            u.email AS emailUsuario
+        FROM ocorrencia o
+            INNER JOIN usuario u
+                ON o.fk_usuario = u.id
+                WHERE fk_usuario = '${idUsuario}' AND status != 'Resolvido'
+        ORDER BY o.id DESC;
+    `;
+
+    console.log("Executando a instrução SQL: \n" + instrucaoSql);
+    return database.executar(instrucaoSql);
+}
+
+function resolverOcorrencia(idOcorrencia) {
+    console.log("ACESSEI O OCORRENCIA MODEL \n\n function listar()");
+    var instrucaoSql = `
+        UPDATE ocorrencia SET status = 'Resolvido' WHERE id = ${idOcorrencia};
+    `;
+
+    console.log("Executando a instrução SQL: \n" + instrucaoSql);
+    return database.executar(instrucaoSql);
+}
+
 function publicar(titulo, classificacao, status, local, descricao, idUsuario) {
     console.log("ACESSEI O OCORRENCIA MODEL \n\n function publicar(): ", titulo, classificacao, status, local, descricao, idUsuario);
     var instrucaoSql = `
@@ -77,5 +111,7 @@ module.exports = {
     publicar,
     editar,
     buscarPorId,
-    deletar
+    deletar,
+    listarJogo,
+    resolverOcorrencia
 };

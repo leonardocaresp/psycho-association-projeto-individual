@@ -29,6 +29,24 @@ function listar(req, res) {
         });
 }
 
+function listarJogo(req, res) {
+    var idUsuario = req.params.idUsuario;
+
+    ocorrenciaModel.listarJogo(idUsuario)
+        .then(function (resultado) {
+            if (resultado.length > 0) {
+                res.status(200).json(resultado);
+            } else {
+                res.status(204).send("Nenhum resultado encontrado!");
+            }
+        })
+        .catch(function (erro) {
+            console.log(erro);
+            console.log("Houve um erro ao buscar as ocorrências: ", erro.sqlMessage);
+            res.status(500).json(erro.sqlMessage);
+        });
+}
+
 function publicar(req, res) {
     var titulo = req.body.titulo;
     var classificacao = req.body.classificacao;
@@ -120,6 +138,26 @@ function editar(req, res) {
     }
 }
 
+function resolverOcorrencia(req, res) {
+    var idOcorrencia = req.params.idOcorrencia;
+
+    if (idOcorrencia == undefined) {
+        res.status(403).send("O id da ocorrência está indefinido!");
+    } else {
+        
+                ocorrenciaModel.resolverOcorrencia(idOcorrencia)
+                    .then(function (resultado) {
+                        res.json(resultado);
+                    })
+                    .catch(function (erro) {
+                        console.log(erro);
+                        console.log("Houve um erro ao resolver a ocorrência: ", erro.sqlMessage);
+                        res.status(500).json(erro.sqlMessage);
+                    });
+           
+    }
+}
+
 function deletar(req, res) {
     var idOcorrencia = req.params.idOcorrencia;
     var idUsuario = req.params.idUsuario;
@@ -163,5 +201,7 @@ module.exports = {
     listar,
     publicar,
     editar,
-    deletar
+    deletar,
+    listarJogo,
+    resolverOcorrencia
 };

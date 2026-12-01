@@ -80,6 +80,14 @@ function fecharNav() {
       <span>EXAME DE APTIDÃO</span>
       <span><i class="material-icons">quiz</i></span>
     </div>
+    <div class="nav-button" onclick="window.location = 'jogo.html'">
+                    <span>COMBATER ESPÍRITOS</span>
+                    <span><i class="material-icons"><svg xmlns="http://w3.org" height="24px" viewBox="0 0 24 24"
+                                width="24px" fill="currentColor">
+                                <path
+                                    d="M6.92 5H5l9 9 1-.94m4.96 6.06-.84.84a.996.996 0 0 1-1.41 0l-3.12-3.12-2.68 2.66-1.41-1.41 1.42-1.42L3 7.75V3h4.75l8.92 8.92 1.42-1.42 1.41 1.41-2.67 2.67 3.12 3.12c.4.4.4 1.03.01 1.42Z" />
+                            </svg></i></span>
+                </div>
 
     <button class="disconnect" onclick="limparSessao()">
       DESCONECTAR
@@ -104,6 +112,14 @@ function fecharNav() {
       <span>EXAME DE APTIDÃO</span>
       <span><i class="material-icons">quiz</i></span>
     </div>
+    <div class="nav-button" onclick="window.location = 'jogo.html'">
+                    <span>COMBATER ESPÍRITOS</span>
+                    <span><i class="material-icons"><svg xmlns="http://w3.org" height="24px" viewBox="0 0 24 24"
+                                width="24px" fill="currentColor">
+                                <path
+                                    d="M6.92 5H5l9 9 1-.94m4.96 6.06-.84.84a.996.996 0 0 1-1.41 0l-3.12-3.12-2.68 2.66-1.41-1.41 1.42-1.42L3 7.75V3h4.75l8.92 8.92 1.42-1.42 1.41 1.41-2.67 2.67 3.12 3.12c.4.4.4 1.03.01 1.42Z" />
+                            </svg></i></span>
+                </div>
 
     <button class="disconnect" onclick="limparSessao()">
       DESCONECTAR
@@ -128,6 +144,14 @@ function fecharNav() {
       <span>EXAME DE APTIDÃO</span>
       <span><i class="material-icons">quiz</i></span>
     </div>
+    <div class="nav-button" onclick="window.location = 'jogo.html'">
+                    <span>COMBATER ESPÍRITOS</span>
+                    <span><i class="material-icons"><svg xmlns="http://w3.org" height="24px" viewBox="0 0 24 24"
+                                width="24px" fill="currentColor">
+                                <path
+                                    d="M6.92 5H5l9 9 1-.94m4.96 6.06-.84.84a.996.996 0 0 1-1.41 0l-3.12-3.12-2.68 2.66-1.41-1.41 1.42-1.42L3 7.75V3h4.75l8.92 8.92 1.42-1.42 1.41 1.41-2.67 2.67 3.12 3.12c.4.4.4 1.03.01 1.42Z" />
+                            </svg></i></span>
+                </div>
 
     <button class="disconnect" onclick="limparSessao()">
       DESCONECTAR
@@ -152,11 +176,19 @@ function fecharNav() {
       <span>EXAME DE APTIDÃO</span>
       <span><i class="material-icons">quiz</i></span>
     </div>
+    <div class="nav-button" onclick="window.location = 'jogo.html'">
+                    <span>COMBATER ESPÍRITOS</span>
+                    <span><i class="material-icons"><svg xmlns="http://w3.org" height="24px" viewBox="0 0 24 24"
+                                width="24px" fill="currentColor">
+                                <path
+                                    d="M6.92 5H5l9 9 1-.94m4.96 6.06-.84.84a.996.996 0 0 1-1.41 0l-3.12-3.12-2.68 2.66-1.41-1.41 1.42-1.42L3 7.75V3h4.75l8.92 8.92 1.42-1.42 1.41 1.41-2.67 2.67 3.12 3.12c.4.4.4 1.03.01 1.42Z" />
+                            </svg></i></span>
+                </div>
 
     <button class="disconnect" onclick="limparSessao()">
       DESCONECTAR
     </button>`
-    } else if (window.location.href == `${window.location.origin}/public/dashboard/jogo.html` || window.location.href == `${window.location.origin}/dashboard/jogo.html`) {
+    } else {
       nav.innerHTML = `<button class="close-nav" onclick="fecharNav()">
       < </button>
         <div class="nav-button" onclick="window.location = 'dashboard.html'">
@@ -176,14 +208,16 @@ function fecharNav() {
               <span><i class="material-icons">quiz</i></span>
         </div>
         <div class="nav-button selected">
-          <span>EXORCISMO</span>
-          <span><i class="material-icons">view_comfy</i></span>
+          <span>COMBATER ESPÍRITOS</span>
+          <span><i class="material-icons"><svg xmlns="http://w3.org" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor">
+  <path d="M6.92 5H5l9 9 1-.94m4.96 6.06-.84.84a.996.996 0 0 1-1.41 0l-3.12-3.12-2.68 2.66-1.41-1.41 1.42-1.42L3 7.75V3h4.75l8.92 8.92 1.42-1.42 1.41 1.41-2.67 2.67 3.12 3.12c.4.4.4 1.03.01 1.42Z"/>
+</svg></i></span>
         </div>
 
         <button class="disconnect" onclick="limparSessao()">
           DESCONECTAR
         </button>`
-    }
+    } 
 
     navAberta = true;
   } 

@@ -45,8 +45,12 @@
               <span><i class="material-icons">quiz</i></span>
         </div>
         <div class="nav-button selected">
-          <span>EXORCISMO</span>
-          <span><i class="material-icons">view_comfy</i></span>
+          <span>COMBATER ESPÍRITOS</span>
+          <span><i class="material-icons"><svg xmlns="http://w3.org" height="24px" viewBox="0 0 24 24" width="24px"
+                fill="currentColor">
+                <path
+                  d="M6.92 5H5l9 9 1-.94m4.96 6.06-.84.84a.996.996 0 0 1-1.41 0l-3.12-3.12-2.68 2.66-1.41-1.41 1.42-1.42L3 7.75V3h4.75l8.92 8.92 1.42-1.42 1.41 1.41-2.67 2.67 3.12 3.12c.4.4.4 1.03.01 1.42Z" />
+              </svg></i></span>
         </div>
 
         <button class="disconnect" onclick="limparSessao()">
@@ -56,18 +60,15 @@
 
   <main>
 
-    <div class="top-container">
+    <div class="top-container" id="top_container">
       <div>
         <h2>EXORCISE OS ESPÍRITOS</h2>
-        <h3>Vá até o local de uma ocorrência e resolva o problema.</h3>
+        <h3>Vá até o local de suas ocorrências de espíritos não resolvidas e resolva o problema.</h3>
       </div>
     </div>
 
 
-    <div class="bottom-container">
-      <div id="div_contador_espiritos">0</div>
-      <div id="timer"></div>
-      <button onclick="iniciarJogo()">Iniciar Jogo</button>
+    <div class="bottom-container" id="bottom_container">
       <div class="ocorrencias-container" id="ocorrencias_container"></div>
     </div>
 
@@ -103,6 +104,7 @@
   let tempoRestante = 0
   let espiritosDerrotados = 0
   let mudarTimer
+  let ocorrenciaJogando
 
   function teclarAtaques() {
     document.addEventListener("keyup", mecanicaTeclar)
@@ -169,8 +171,8 @@
                     } else {
                       finalizarJogo()
                     }
-                  }, 500)
-                  
+                  }, 200)
+
                 }
               }, 200)
             }
@@ -185,7 +187,7 @@
             divsTeclas[i].classList.add('tremida-elemento')
 
             setTimeout(() => {
-             divsTeclas[i].classList.remove('tremida-elemento')
+              divsTeclas[i].classList.remove('tremida-elemento')
             }, 200)
 
             // resetando teclas na tela
@@ -215,6 +217,7 @@
   }
 
   function selecionandoEspiritos() {
+    tempoRestante = 0
 
     let qtdEspiritos = (Math.round(Math.random() * 10) + 1);
     qtdEspiritosRestantes = qtdEspiritos
@@ -275,9 +278,52 @@
     div_contador_espiritos.innerHTML = `Espíritos restantes: ${qtdEspiritosRestantes}`
   }
 
-  function iniciarJogo() {
-
+  function infosJogo(id, titulo, local) {
     selecionandoEspiritos()
+    const espiritos = qtdEspiritosRestantes
+    const popup = document.createElement('div');
+
+    popup.addEventListener('click', (event) => {
+      if (event.target == popup) {
+        fecharPopup()
+      }
+    })
+
+    popup.classList.add('popup-container');
+    popup.innerHTML = `<div class="popup">
+                          <div>
+                            <h2>${titulo}</h2>
+                            <h3>${local}</h3>
+                          </div>
+                          <div>
+                            <h4>Informações da missão (muda ao sair desta tela):</h4>
+                            <p>Espíritos a derrotar: ${espiritos}</p>
+                            <p>Tempo necessário: ${tempoRestante}s</p>
+                          </div>
+                          <div class="buttons-container">
+                            <button class="jogar" onclick="iniciarJogo(${id})">RESOLVER PROBLEMA</button>
+                            <button class="voltar" onclick="fecharPopup()">VOLTAR</button>
+                          </div>         
+                      </div>`
+    document.body.appendChild(popup);
+  }
+
+  function fecharPopup() {
+    const popup = document.querySelector('.popup-container');
+    if (popup) {
+      popup.remove();
+    }
+  }
+
+  function iniciarJogo(id) {
+    ocorrenciaJogando = id
+    fecharPopup()
+    top_container.innerHTML = ''
+    bottom_container.innerHTML = `<div id="div_contador_espiritos">0</div>
+      <div id="timer"></div>`
+
+    bottom_container.classList.add('centraliza')
+
     carregarEspirito()
     teclarAtaques()
 
@@ -290,7 +336,7 @@
       } else {
         finalizarJogo()
       }
-      
+
     }, 1000)
 
     timer.innerHTML = tempoRestante
@@ -298,6 +344,7 @@
 
 
   function finalizarJogo() {
+    bottom_container.classList.remove('centraliza')
     recarregarEspiritosRestantes()
 
     clearInterval(mudarTimer)
@@ -305,13 +352,36 @@
     if (qtdEspiritosRestantes <= 0) {
       console.log('Você derrotou todos os espíritos!')
       qtdEspiritosRestantes = 0
+
+      const idOcorrencia = ocorrenciaJogando
+
+      fetch(`/ocorrencias/resolver/${idOcorrencia}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' }
+      })
+        .then(function (resposta) {
+          if (!resposta.ok) {
+            throw 'Erro ao resolver ocorrência';
+          }
+
+          return null;
+        })
+        .then(function () {
+          fecharPopup();
+          listarOcorrencias();
+        })
+        .catch(function (erro) {
+          console.log('#ERRO:', erro);
+          alert('Não foi possível resolver a ocorrência.');
+        });
+
     } else {
       console.log('Você falhou!')
       document.querySelector('.card').remove()
     }
-    
+
     console.log('Espiritos Derrotados: ' + espiritosDerrotados)
-    
+
     espiritosSelecionados = []
     arrayTeclas = []
     teclasAtuais = ''
@@ -322,9 +392,15 @@
   }
 
   listarOcorrencias()
-  
+
   function listarOcorrencias() {
-    fetch('/ocorrencias/listar')
+    const idUsuario = sessionStorage.ID_USUARIO;
+    if (!idUsuario) {
+      alert('Usuário não identificado. Faça login novamente.');
+      return;
+    }
+
+    fetch(`/ocorrencias/listar-jogo/${idUsuario}`)
       .then(function (resposta) {
         if (resposta.status == 204) {
           return null;
@@ -342,7 +418,7 @@
           renderizarOcorrencias([]);
           return;
         } else {
-          renderizarOcorrencias(dados)
+          renderizarOcorrencias(dados);
         }
       })
       .catch(function (erro) {
@@ -351,12 +427,11 @@
   }
 
   function renderizarOcorrencias(lista) {
-    const container = ocorrencias_container;
-    container.innerHTML = '';
+    ocorrencias_container.innerHTML = '';
     const idUsuarioLogado = String(sessionStorage.ID_USUARIO || '');
 
     if (lista.length === 0) {
-      container.innerHTML = '<p class="empty-message">Nenhuma ocorrência encontrada.</p>';
+      ocorrencias_container.innerHTML = '<p class="empty-message">Nenhuma ocorrência encontrada.</p>';
       return;
     }
 
@@ -368,45 +443,82 @@
 
       const classeTipo = obterClasseTipo(ocorrencia.classificacao);
       const classeStatus = obterClasseStatus(ocorrencia.status);
-      const classificacaoExibicao = obterNomeClassificacao(ocorrencia.classificacao);
-
-      let botoesHtml = '';
-      if (ehCriador) {
-        botoesHtml = `
-          <button class="editar" onclick="abrirPopup(${ocorrencia.idOcorrencia})">EDITAR</button>
-          <button class="excluir" onclick="excluirOcorrencia(${ocorrencia.idOcorrencia})">EXCLUIR</button>
-        `;
-      }
 
       card.innerHTML = `
         <div class="left">
           <div class="text">
             <h4>Caso #${ocorrencia.idOcorrencia}</h4>
-            <p>Registrado por: <span>${escapeHtml(ocorrencia.nomeUsuario)}</span></p>
             <h2>${escapeHtml(ocorrencia.titulo)} - <span>${escapeHtml(ocorrencia.local)}</span></h2>
           </div>
 
           <div class="info">
             <div class="type ${classeTipo}">
-              ${escapeHtml(classificacaoExibicao).toUpperCase()}
+              ${escapeHtml(ocorrencia.classificacao).toUpperCase()}
             </div>
             <div class="status ${classeStatus}">
               ${escapeHtml(ocorrencia.status).toUpperCase()}
             </div>
           </div>
-
-          <details>
-            <summary>Mais detalhes</summary>
-            <p>${escapeHtml(ocorrencia.descricao)}</p>
-          </details>
         </div>
         <div class="right">
-          ${botoesHtml}
+          <button class="jogar" onclick="infosJogo(${ocorrencia.idOcorrencia}, '${ocorrencia.titulo}', '${ocorrencia.local}')">RESOLVER OCORRÊNCIA</button>
         </div>
       `;
 
-      container.appendChild(card);
+      ocorrencias_container.appendChild(card);
     }
+  }
+
+  function obterClasseTipo(classificacao) {
+    if (classificacao === 'Espíritos e Possessões') {
+      return 'green-bkg';
+    }
+
+    if (classificacao === 'Organizações Psíquicas') {
+      return 'blue-bkg';
+    }
+
+    if (classificacao === 'Fenômenos Anômalos') {
+      return 'yellow-bkg';
+    }
+
+    return 'purple-bkg';
+  }
+
+  function obterClasseStatus(status) {
+    if (status === 'Em investigação') {
+      return 'em-andamento';
+    }
+
+    if (status === 'Resolvido') {
+      return 'resolvido';
+    }
+
+    return 'sem-explicacao';
+  }
+
+  function escapeHtml(texto) {
+    const textoSeguro = (texto || '').toString();
+
+    return textoSeguro.replace(/[&<>"']/g, function (caractere) {
+      if (caractere === '&') {
+        return '&amp;';
+      }
+
+      if (caractere === '<') {
+        return '&lt;';
+      }
+
+      if (caractere === '>') {
+        return '&gt;';
+      }
+
+      if (caractere === '"') {
+        return '&quot;';
+      }
+
+      return '&#039;';
+    });
   }
 
 
