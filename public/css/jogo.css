@@ -144,14 +144,27 @@ progress::-moz-progress-bar {
 }   
 
 .ocorrencias-container {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
   row-gap: 16px;
   column-gap: 16px;
   width: 100%;
+  height: 100%;
   overflow: visible;
   padding-bottom: 30px;
   box-sizing: border-box;
+  background-image: url('../assets/imgs/mapa-cidade.png');
+  background-size: cover;
+  position: relative;
+  clip-path: polygon(0% 5%, 3% 0%, 97% 0%, 100% 5%, 100% 95%, 97% 100%, 3% 100%, 0% 95%);
+}
+
+.ocorrencias-container:before {
+  content: '';
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.329);
+  transition: 0.3s;
 }
 
 .empty-message {
@@ -162,144 +175,51 @@ progress::-moz-progress-bar {
 
 .ocorrencia-card {
   display: flex;
-  background-color: var(--azul-escuro);
-  padding: 24px;
-  clip-path: polygon(0% 0%, 95% 0%, 100% 100%, 0% 100%);
-  transition: 0.2s;
-}
-
-.ocorrencia-card .left {
-  display: flex;
-  flex-direction: column;
-  row-gap: 12px;
-  width: 60%;
-}
-
-.ocorrencia-card .left .text {
-  display: flex;
-  flex-direction: column;
-  row-gap: 2px;
-}
-
-.ocorrencia-card .left .text h4 {
-  font-weight: 300;
-  color: rgba(255, 255, 255, 0.66);
-  font-size: 14px;
-}
-
-.ocorrencia-card .left .text h2 {
-  font-weight: 600;
-  color: white;
-  font-size: 32px;
-  line-height: 32px;
-}
-
-.ocorrencia-card .left p {
-  font-weight: 400;
-  color: white;
-  font-size: 14px;
-}
-
-.ocorrencia-card .left .text p span {
-  font-weight: 300;
-  color: rgba(255, 255, 255, 0.611);
-  font-size: 14px;
-}
-
-.ocorrencia-card .left .text h2 span {
-  font-weight: 300;
-  color: white;
-  font-size: 28px;
-}
-
-.ocorrencia-card .left .info {
-  display: flex;
-  column-gap: 12px;
-}
-
-.ocorrencia-card .left .info .type {
-  display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 2px 8px;
-  font-size: 16px;
-  color: var(--azul-escuro);
-  font-weight: 500;
-}
-
-.purple-bkg {
-  background-color: var(--roxo-claro);
-}
-.yellow-bkg {
-  background-color: var(--roxo-claro);
-  color: var(--azul-escuro) !important;
-}
-.green-bkg {
-  background-color: var(--roxo-claro);
-  color: var(--azul-escuro) !important;
-}
-.blue-bkg {
-  background-color: var(--roxo-claro);
-  color: var(--azul-escuro) !important;
-}
-
-.ocorrencia-card .left .info .status {
-  display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 2px 8px;
-  font-size: 16px;
-  font-weight: 500;
-  border: solid;
-}
-
-.em-andamento {
-  border-color: #FD7D23;
-  color: #FD7D23;
-}
-
-.resolvido {
-  border-color: var(--verde-claro);
-  color: var(--verde-claro);
-}
-
-.sem-explicacao {
-  border-color: #E23235;
-  color: #E23235;
-}
-
-.ocorrencia-card .left details summary {
-  color: var(--rosa-choque);
+  width: 50px;
+  height: 50px;
   cursor: pointer;
+  background-color: white;
+  border-radius: 50px;
+  transition: 0.2s;
+  position: absolute;
+  box-shadow: 0px 0px 10px 5px rgb(0, 243, 243);
 }
 
-.ocorrencia-card .left details p {
+.ocorrencia-card span {
+  z-index: 100;
   color: white;
-  font-size: 18px;
 }
 
-.ocorrencia-card .right {
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-end;
-  column-gap: 24px;
-  width: 40%;
-  padding-right: 5%;
+.ocorrencia-card:before {
+  content: '';
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 60%;
+  background-color: white;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
-.ocorrencia-card .right button {
-    padding: 2px 24px;
-    color: white;
-    box-shadow: 3px 3px white;
-    transition: 0.8s cubic-bezier(0.08, 0.82, 0.17, 1);
-    cursor: pointer;
+.ocorrencia-card::after {
+  content: '';
+  width: 80%;
+  height: 80%;
+  background-color: var(--azul-escuro);
+  border-radius: 100px;
+  position: absolute;
+  inset: 5;
 }
 
-.ocorrencia-card .right button:hover {
-    transform: rotate(1deg);
-    filter: brightness(90%);
-    box-shadow: none;
+.ocorrencia-card:hover {
+  transform: scale(1.02) translateY(-5px);
 }
+
+.ocorrencias-container:has(.ocorrencia-card:hover)::before {
+  background-color: rgba(0, 0, 0, 0.299);
+}
+
 
 .popup button {
     padding: 2px 24px;
@@ -336,6 +256,17 @@ progress::-moz-progress-bar {
   right: 0;
   bottom: 0;
   z-index: 1000;
+  animation-name: fade-in;
+  animation-iteration-count: 1;
+  animation-duration: 0.3s;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  } to {
+    opacity: 1;
+  }
 }
 
 .popup {
@@ -347,6 +278,19 @@ progress::-moz-progress-bar {
   border: solid 2px white;
   color: white;
   padding: 40px;
+  animation-name: appearing;
+  animation-iteration-count: 1;
+  animation-duration: 0.3s;
+}
+
+@keyframes appearing {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  } to {
+    transform: translateY(0px);
+    opacity: 1;
+  }
 }
 
 .popup .buttons-container {

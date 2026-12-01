@@ -445,25 +445,15 @@
       const classeStatus = obterClasseStatus(ocorrencia.status);
 
       card.innerHTML = `
-        <div class="left">
-          <div class="text">
-            <h4>Caso #${ocorrencia.idOcorrencia}</h4>
-            <h2>${escapeHtml(ocorrencia.titulo)} - <span>${escapeHtml(ocorrencia.local)}</span></h2>
-          </div>
-
-          <div class="info">
-            <div class="type ${classeTipo}">
-              ${escapeHtml(ocorrencia.classificacao).toUpperCase()}
-            </div>
-            <div class="status ${classeStatus}">
-              ${escapeHtml(ocorrencia.status).toUpperCase()}
-            </div>
-          </div>
-        </div>
-        <div class="right">
-          <button class="jogar" onclick="infosJogo(${ocorrencia.idOcorrencia}, '${ocorrencia.titulo}', '${ocorrencia.local}')">RESOLVER OCORRÊNCIA</button>
-        </div>
+           <span> #${ocorrencia.idOcorrencia} </span>
       `;
+
+      card.addEventListener('click', () => {
+        infosJogo(ocorrencia.idOcorrencia, ocorrencia.titulo.toString(), ocorrencia.local.toString())
+      })
+
+      card.style.left = `${Math.random() * 1200 + 200}px`
+      card.style.top = `${Math.random() * 540 + 20}px`
 
       ocorrencias_container.appendChild(card);
     }

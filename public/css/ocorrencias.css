@@ -258,6 +258,17 @@
   right: 0;
   bottom: 0;
   z-index: 1000;
+  animation-name: fade-in;
+  animation-iteration-count: 1;
+  animation-duration: 0.3s;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  } to {
+    opacity: 1;
+  }
 }
 
 .popup {
@@ -265,6 +276,19 @@
   background-color: var(--azul-escuro);
   border: solid 2px white;
   padding: 40px;
+  animation-name: appearing;
+  animation-iteration-count: 1;
+  animation-duration: 0.3s;
+}
+
+@keyframes appearing {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  } to {
+    transform: translateY(0px);
+    opacity: 1;
+  }
 }
 
 .popup .text h2{
