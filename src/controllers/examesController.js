@@ -7,8 +7,7 @@ function enviar(req, res) {
   var organizacoes = req.body.organizacoesServer;
   var personagens = req.body.personagensServer;
 
-  examesModel
-    .enviar(idUsuario, poderesPsiquicos, espiritos, organizacoes, personagens)
+  examesModel.enviar(idUsuario, poderesPsiquicos, espiritos, organizacoes, personagens)
     .then(function (resultado) {
       res.json(resultado);
     })
@@ -22,35 +21,62 @@ function enviar(req, res) {
     });
 }
 
-
-function buscarInfosUsuario(req, res) {
-
+function buscarDadosQuiz(req, res) {
     var idUsuario = Number(req.params.idUsuario);
 
-    console.log(`Recuperando medidas em tempo real`);
+    if (Number.isNaN(idUsuario) || idUsuario <= 0) {
+        res.status(400).json("Id de usuário inválido.");
+        return;
+    }
 
-    examesModel.buscarInfosUsuario(idUsuario).then(function (resultado) {
-        if (resultado.length > 0) {
-            res.status(200).json(resultado);
-        } else {
-            res.status(204).send("Nenhum resultado encontrado!")
-        }
-    }).catch(function (erro) {
-        console.log(erro);
-        console.log("Houve um erro ao buscar as informações do exame.", erro.sqlMessage);
-        res.status(500).json(erro.sqlMessage);
-    });
-}
+    examesModel.buscarResumoIndividual(idUsuario).then(function (resultadoResumoIndividual) {
+        examesModel.buscarUltimaTentativa(idUsuario).then(function (resultadoUltimaTentativa) {
+            examesModel.buscarRanking().then(function (resultadoRanking) {
+                examesModel.buscarResumoGeral().then(function (resultadoResumoGeral) {
 
-function buscarResumoIndividual(req, res) {
-    var idUsuario = Number(req.params.idUsuario);
+                    let resumoIndividual = null;
+                    let ultimaTentativa = null;
+                    let ranking = [];
+                    let resumoGeral = null;
 
-    examesModel.buscarResumoIndividual(idUsuario).then(function (resultado) {
-        if (resultado.length > 0) {
-            res.status(200).json(resultado);
-        } else {
-            res.status(204).send("Nenhum resultado encontrado!")
-        }
+                    if (resultadoResumoIndividual.length > 0) {
+                        resumoIndividual = resultadoResumoIndividual[0];
+                    }
+
+                    if (resultadoUltimaTentativa.length > 0) {
+                        ultimaTentativa = resultadoUltimaTentativa[0];
+                    }
+
+                    if (resultadoRanking.length > 0) {
+                        ranking = resultadoRanking;
+                    }
+
+                    if (resultadoResumoGeral.length > 0) {
+                        resumoGeral = resultadoResumoGeral[0];
+                    }
+
+                    res.status(200).json({
+                        resumoIndividual: resumoIndividual,
+                        ultimaTentativa: ultimaTentativa,
+                        ranking: ranking,
+                        resumoGeral: resumoGeral
+                    });
+
+                }).catch(function (erro) {
+                    console.log(erro);
+                    console.log("Houve um erro ao buscar o resumo geral do exame.", erro.sqlMessage);
+                    res.status(500).json(erro.sqlMessage);
+                });
+            }).catch(function (erro) {
+                console.log(erro);
+                console.log("Houve um erro ao buscar o ranking do exame.", erro.sqlMessage);
+                res.status(500).json(erro.sqlMessage);
+            });
+        }).catch(function (erro) {
+            console.log(erro);
+            console.log("Houve um erro ao buscar a última tentativa do exame.", erro.sqlMessage);
+            res.status(500).json(erro.sqlMessage);
+        });
     }).catch(function (erro) {
         console.log(erro);
         console.log("Houve um erro ao buscar o resumo individual do exame.", erro.sqlMessage);
@@ -58,55 +84,47 @@ function buscarResumoIndividual(req, res) {
     });
 }
 
-function buscarUltimaTentativa(req, res) {
+function buscarDadosQuizUltimaTentativa(req, res) {
     var idUsuario = Number(req.params.idUsuario);
 
+    if (Number.isNaN(idUsuario) || idUsuario <= 0) {
+        res.status(400).json("Id de usuário inválido.");
+        return;
+    }
+
     examesModel.buscarUltimaTentativa(idUsuario).then(function (resultado) {
-        if (resultado.length > 0) {
-            res.status(200).json(resultado);
-        } else {
-            res.status(204).send("Nenhum resultado encontrado!")
+        if (resultado.length === 0) {
+            res.status(204).send("Nenhum resultado encontrado!");
+            return;
         }
-    }).catch(function (erro) {
-        console.log(erro);
-        console.log("Houve um erro ao buscar a última tentativa do exame.", erro.sqlMessage);
-        res.status(500).json(erro.sqlMessage);
-    });
-}
 
-function buscarRanking(req, res) {
-    examesModel.buscarRanking().then(function (resultado) {
-        if (resultado.length > 0) {
-            res.status(200).json(resultado);
-        } else {
-            res.status(204).send("Nenhum resultado encontrado!")
-        }
-    }).catch(function (erro) {
-        console.log(erro);
-        console.log("Houve um erro ao buscar o ranking do exame.", erro.sqlMessage);
-        res.status(500).json(erro.sqlMessage);
-    });
-}
+        var ultimaTentativa = resultado[0];
+        var percentual = Number(ultimaTentativa.perc_acerto);
 
-function buscarResumoGeral(req, res) {
-    examesModel.buscarResumoGeral().then(function (resultado) {
-        if (resultado.length > 0) {
-            res.status(200).json(resultado);
-        } else {
-            res.status(204).send("Nenhum resultado encontrado!")
+        if (Number.isNaN(percentual)) {
+            percentual = 0;
         }
+
+        res.status(200).json({
+            pontuacaoFinal: Number(ultimaTentativa.acertos_totais),
+            percentual: Math.round(percentual),
+            acertosPorCategoria: {
+                poderesPsiquicos: Number(ultimaTentativa.acertos_poderes_psiquicos),
+                espiritos: Number(ultimaTentativa.acertos_espiritos),
+                organizacoes: Number(ultimaTentativa.acertos_organizacoes),
+                personagens: Number(ultimaTentativa.acertos_personagens)
+            }
+        });
+
     }).catch(function (erro) {
         console.log(erro);
-        console.log("Houve um erro ao buscar o resumo geral do exame.", erro.sqlMessage);
+        console.log("Houve um erro ao buscar os dados da última tentativa do exame.", erro.sqlMessage);
         res.status(500).json(erro.sqlMessage);
     });
 }
 
 module.exports = {
   enviar,
-  buscarInfosUsuario,
-  buscarResumoIndividual,
-  buscarUltimaTentativa,
-  buscarRanking,
-  buscarResumoGeral
+  buscarDadosQuiz,
+  buscarDadosQuizUltimaTentativa
 };

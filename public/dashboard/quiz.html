@@ -123,107 +123,67 @@
 </html>
 <script>
   let graficoMediasQuiz = null;
-  let resumoIndividualUsuario = null;
-  let ultimaTentativaUsuario = null;
-  let rankingUsuarios = [];
-  let resumoGeralExame = null;
-
-  function obterNumeroOuZero(valor) {
-    const numero = Number(valor);
-    if (Number.isNaN(numero)) {
-      return 0;
-    }
-    return numero;
-  }
-
-  function obterCampoResumoComFallback(objeto, chaveNova, chaveAntiga) {
-    if (!objeto) {
-      return 0;
-    }
-    if (objeto[chaveNova] !== undefined && objeto[chaveNova] !== null) {
-      return obterNumeroOuZero(objeto[chaveNova]);
-    }
-    return obterNumeroOuZero(objeto[chaveAntiga]);
-  }
-
-  function formatarPercentual(valor) {
-    const numero = Number(valor);
-    if (Number.isNaN(numero)) {
-      return '—';
-    }
-    return `${Math.round(numero)}%`;
-  }
-
-  function buscarJsonOuNulo(url) {
-    return fetch(url, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    }).then(function (resposta) {
-      if (resposta.status === 204) {
-        return null;
-      }
-      if (!resposta.ok) {
-        throw new Error('Erro ao buscar dados do exame.');
-      }
-      return resposta.json();
-    });
-  }
 
   function iniciarDashboardQuizGeral() {
+    carregarQuiz();
+    atualizarEstadoBotaoIniciarQuiz();
+  }
+
+  function carregarQuiz() {
     const idUsuario = sessionStorage.ID_USUARIO;
 
     if (!idUsuario) {
-      renderizarDashboardQuiz();
-      atualizarDisponibilidadeUltimaTentativa();
-      atualizarEstadoBotaoIniciarQuiz();
+      preencherDashboardQuiz(null);
+      opcao_ultima_tentativa_quiz.disabled = true;
       return;
     }
 
-    Promise.all([
-      buscarJsonOuNulo(`/exames/resumo-individual/${idUsuario}`),
-      buscarJsonOuNulo(`/exames/ultima-tentativa/${idUsuario}`),
-      buscarJsonOuNulo('/exames/ranking'),
-      buscarJsonOuNulo('/exames/resumo-geral')
-    ]).then(function (respostas) {
-      resumoIndividualUsuario = null;
-      ultimaTentativaUsuario = null;
-      rankingUsuarios = [];
-      resumoGeralExame = null;
-
-      if (respostas[0] && respostas[0].length > 0) {
-        resumoIndividualUsuario = respostas[0][0];
+    fetch(`/exames/quiz/${idUsuario}`, { cache: 'no-store' }).then(function (resposta) {
+      if (!resposta.ok) {
+        throw new Error('Erro ao buscar dados do quiz.');
       }
+      return resposta.json();
 
-      if (respostas[1] && respostas[1].length > 0) {
-        ultimaTentativaUsuario = respostas[1][0];
-      }
+    }).then(function (dados) {
 
-      if (respostas[2] && respostas[2].length > 0) {
-        rankingUsuarios = respostas[2];
-      }
+      preencherDashboardQuiz(dados);
 
-      if (respostas[3] && respostas[3].length > 0) {
-        resumoGeralExame = respostas[3][0];
-      }
-
-      renderizarDashboardQuiz();
-      atualizarDisponibilidadeUltimaTentativa();
-      atualizarEstadoBotaoIniciarQuiz();
     }).catch(function (erro) {
       console.log('#ERRO ao carregar dashboard de exames:', erro);
-      renderizarDashboardQuiz();
-      atualizarDisponibilidadeUltimaTentativa();
-      atualizarEstadoBotaoIniciarQuiz();
+      preencherDashboardQuiz(null);
     });
   }
 
-  function renderizarDashboardQuiz() {
+  function preencherDashboardQuiz(dados) {
     const idUsuarioAtual = String(sessionStorage.ID_USUARIO);
-    const mediasIndividuais = [0, 0, 0, 0];
-    const mediasGerais = [0, 0, 0, 0];
+
+    let resumoIndividual = null;
+    let ultimaTentativa = null;
+    let ranking = [];
+    let resumoGeral = null;
+
+    if (dados) {
+      if (dados.resumoIndividual) {
+        resumoIndividual = dados.resumoIndividual;
+      }
+
+      if (dados.ultimaTentativa) {
+        ultimaTentativa = dados.ultimaTentativa;
+      }
+
+      if (dados.ranking) {
+        ranking = dados.ranking;
+      }
+
+      if (dados.resumoGeral) {
+        resumoGeral = dados.resumoGeral;
+      }
+    }
+
+    let mediasIndividuais = [0, 0, 0, 0];
+    let mediasGerais = [0, 0, 0, 0];
     let usuarioEncontradoRanking = false;
+    let tentativas = 0;
 
     ranking_atual_quiz.innerHTML = '—';
     descricao_ranking_quiz.innerHTML = 'Realize seu primeiro exame para entrar no ranking.';
@@ -231,37 +191,67 @@
     tentativas_quiz.innerHTML = '0';
     media_percentual_quiz.innerHTML = '—';
 
-    if (resumoIndividualUsuario) {
-      tentativas_quiz.innerHTML = obterNumeroOuZero(resumoIndividualUsuario.tentativas);
-      media_percentual_quiz.innerHTML = formatarPercentual(resumoIndividualUsuario.media_perc_acerto);
-      mediasIndividuais[0] = obterCampoResumoComFallback(resumoIndividualUsuario, 'media_acerto_poderes_psiquicos', 'media_acerto_paranormal');
-      mediasIndividuais[1] = obterCampoResumoComFallback(resumoIndividualUsuario, 'media_acerto_espiritos', 'media_acerto_investigacao');
-      mediasIndividuais[2] = obterCampoResumoComFallback(resumoIndividualUsuario, 'media_acerto_organizacoes', 'media_acerto_contencao');
-      mediasIndividuais[3] = obterCampoResumoComFallback(resumoIndividualUsuario, 'media_acerto_personagens', 'media_acerto_estrategia');
+    if (resumoIndividual) {
+      tentativas = Number(resumoIndividual.tentativas);
+      if (Number.isNaN(tentativas)) {
+        tentativas = 0;
+      }
+
+      tentativas_quiz.innerHTML = tentativas;
+
+      let mediaPercentual = Number(resumoIndividual.media_perc_acerto);
+      if (Number.isNaN(mediaPercentual)) {
+        media_percentual_quiz.innerHTML = '—';
+      } else {
+        media_percentual_quiz.innerHTML = `${Math.round(mediaPercentual)}%`;
+      }
+
+      mediasIndividuais[0] = Number(resumoIndividual.media_acerto_poderes_psiquicos);
+      mediasIndividuais[1] = Number(resumoIndividual.media_acerto_espiritos);
+      mediasIndividuais[2] = Number(resumoIndividual.media_acerto_organizacoes);
+      mediasIndividuais[3] = Number(resumoIndividual.media_acerto_personagens);
+
+      for (let i = 0; i < mediasIndividuais.length; i++) {
+        if (Number.isNaN(mediasIndividuais[i])) {
+          mediasIndividuais[i] = 0;
+        }
+      }
     }
 
-    if (ultimaTentativaUsuario) {
-      melhor_percentual_quiz.innerHTML = formatarPercentual(ultimaTentativaUsuario.perc_acerto);
+    if (ultimaTentativa) {
+      let percentualUltimaTentativa = Number(ultimaTentativa.perc_acerto);
+      if (Number.isNaN(percentualUltimaTentativa)) {
+        melhor_percentual_quiz.innerHTML = '—';
+      } else {
+        melhor_percentual_quiz.innerHTML = `${Math.round(percentualUltimaTentativa)}%`;
+      }
     }
 
-    if (resumoGeralExame) {
-      mediasGerais[0] = obterCampoResumoComFallback(resumoGeralExame, 'media_acerto_poderes_psiquicos', 'media_acerto_paranormal');
-      mediasGerais[1] = obterCampoResumoComFallback(resumoGeralExame, 'media_acerto_espiritos', 'media_acerto_investigacao');
-      mediasGerais[2] = obterCampoResumoComFallback(resumoGeralExame, 'media_acerto_organizacoes', 'media_acerto_contencao');
-      mediasGerais[3] = obterCampoResumoComFallback(resumoGeralExame, 'media_acerto_personagens', 'media_acerto_estrategia');
+    if (resumoGeral) {
+      mediasGerais[0] = Number(resumoGeral.media_acerto_poderes_psiquicos);
+      mediasGerais[1] = Number(resumoGeral.media_acerto_espiritos);
+      mediasGerais[2] = Number(resumoGeral.media_acerto_organizacoes);
+      mediasGerais[3] = Number(resumoGeral.media_acerto_personagens);
+
+      for (let i = 0; i < mediasGerais.length; i++) {
+        if (Number.isNaN(mediasGerais[i])) {
+          mediasGerais[i] = 0;
+        }
+      }
     }
 
     ranking_membros_quiz.innerHTML = '';
 
-    if (rankingUsuarios.length === 0) {
+    if (ranking.length === 0) {
       ranking_membros_quiz.innerHTML = '<div class="exam-ranking-item"><span class="exam-ranking-name">Nenhum dado de ranking disponível.</span></div>';
     } else {
       let htmlRanking = '';
-      for (let i = 0; i < rankingUsuarios.length; i++) {
-        const usuarioRanking = rankingUsuarios[i];
+
+      for (let i = 0; i < ranking.length; i++) {
+        const usuarioRanking = ranking[i];
         let classeUsuario = '';
 
-        if (String(usuarioRanking.id_usuario) === idUsuarioAtual) {
+        if (usuarioRanking.id_usuario == idUsuarioAtual) {
           classeUsuario = ' exam-ranking-current';
           usuarioEncontradoRanking = true;
           ranking_atual_quiz.innerHTML = `${usuarioRanking.ranking}º`;
@@ -274,17 +264,35 @@
           <div class="exam-ranking-score"><strong>${usuarioRanking.acertos} / 20</strong><small>${usuarioRanking.tentativas} tentativas</small></div>
         </div>`;
       }
+
       ranking_membros_quiz.innerHTML = htmlRanking;
     }
 
-    if (!usuarioEncontradoRanking && resumoIndividualUsuario) {
+    if (!usuarioEncontradoRanking && resumoIndividual) {
       descricao_ranking_quiz.innerHTML = 'Ranking ainda não disponível para o seu usuário.';
     }
 
-    renderizarGraficoMediasQuiz(mediasIndividuais, mediasGerais);
+    plotarGraficoQuiz(mediasIndividuais, mediasGerais);
+
+    const idUsuarioLogado = sessionStorage.ID_USUARIO;
+    let possuiResultadoNoStorage = false;
+
+    if (idUsuarioLogado) {
+      const chaveResultadoQuiz = `quizResultado_${idUsuarioLogado}`;
+      const resultadoSalvo = localStorage.getItem(chaveResultadoQuiz);
+      if (resultadoSalvo) {
+        possuiResultadoNoStorage = true;
+      }
+    }
+
+    if (tentativas > 0 || ultimaTentativa || possuiResultadoNoStorage) {
+      opcao_ultima_tentativa_quiz.disabled = false;
+    } else {
+      opcao_ultima_tentativa_quiz.disabled = true;
+    }
   }
 
-  function renderizarGraficoMediasQuiz(mediasIndividuais, mediasGerais) {
+  function plotarGraficoQuiz(mediasIndividuais, mediasGerais) {
     const marcasMedias = {};
     for (let i = 0; i < mediasGerais.length; i++) {
       marcasMedias[`categoria${i}`] = {
@@ -336,27 +344,29 @@
     });
   }
 
-  function atualizarDisponibilidadeUltimaTentativa() {
-    const idUsuarioLogado = sessionStorage.ID_USUARIO || 'anonimo';
-    const chaveResultadoQuiz = `quizResultado_${idUsuarioLogado}`;
-    const resultadoSalvo = localStorage.getItem(chaveResultadoQuiz);
-    let possuiTentativasNoBanco = false;
-
-    if (resumoIndividualUsuario && obterNumeroOuZero(resumoIndividualUsuario.tentativas) > 0) {
-      possuiTentativasNoBanco = true;
-    }
-
-    opcao_ultima_tentativa_quiz.disabled = !(resultadoSalvo || possuiTentativasNoBanco);
-  }
-
   function formatarTempo(totalSegundos) {
     const minutos = Math.floor(totalSegundos / 60);
     const segundos = totalSegundos % 60;
-    return `${String(minutos).padStart(2, '0')}:${String(segundos).padStart(2, '0')}`;
+
+    let textoMinutos = String(minutos);
+    let textoSegundos = String(segundos);
+
+    if (minutos < 10) {
+      textoMinutos = '0' + minutos;
+    }
+
+    if (segundos < 10) {
+      textoSegundos = '0' + segundos;
+    }
+
+    return textoMinutos + ':' + textoSegundos;
   }
 
   function atualizarEstadoBotaoIniciarQuiz() {
-    const idUsuarioLogado = sessionStorage.ID_USUARIO || 'anonimo';
+    let idUsuarioLogado = sessionStorage.ID_USUARIO;
+    if (!idUsuarioLogado) {
+      idUsuarioLogado = 'anonimo';
+    }
     const chaveCooldownQuiz = `quizCooldownAte_${idUsuarioLogado}`;
     const cooldownTexto = localStorage.getItem(chaveCooldownQuiz);
     const cooldownAte = Number(cooldownTexto || 0);

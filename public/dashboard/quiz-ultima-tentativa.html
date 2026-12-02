@@ -44,13 +44,13 @@
       <span><i class="material-icons">quiz</i></span>
     </div>
     <div class="nav-button" onclick="window.location = 'jogo.html'">
-                    <span>COMBATER ESPÍRITOS</span>
-                    <span><i class="material-icons"><svg xmlns="http://w3.org" height="24px" viewBox="0 0 24 24"
-                                width="24px" fill="currentColor">
-                                <path
-                                    d="M6.92 5H5l9 9 1-.94m4.96 6.06-.84.84a.996.996 0 0 1-1.41 0l-3.12-3.12-2.68 2.66-1.41-1.41 1.42-1.42L3 7.75V3h4.75l8.92 8.92 1.42-1.42 1.41 1.41-2.67 2.67 3.12 3.12c.4.4.4 1.03.01 1.42Z" />
-                            </svg></i></span>
-                </div>
+      <span>COMBATER ESPÍRITOS</span>
+      <span><i class="material-icons"><svg xmlns="http://w3.org" height="24px" viewBox="0 0 24 24" width="24px"
+            fill="currentColor">
+            <path
+              d="M6.92 5H5l9 9 1-.94m4.96 6.06-.84.84a.996.996 0 0 1-1.41 0l-3.12-3.12-2.68 2.66-1.41-1.41 1.42-1.42L3 7.75V3h4.75l8.92 8.92 1.42-1.42 1.41 1.41-2.67 2.67 3.12 3.12c.4.4.4 1.03.01 1.42Z" />
+          </svg></i></span>
+    </div>
 
     <button class="disconnect" onclick="limparSessao()">DESCONECTAR</button>
   </nav>
@@ -114,7 +114,8 @@
             </div>
           </div>
 
-          <button onclick="realizarNovoExame()" id="btn_tentar_novamente" class="start btn-resultado">TENTAR NOVAMENTE</button>
+          <button onclick="realizarNovoExame()" id="btn_tentar_novamente" class="start btn-resultado">TENTAR
+            NOVAMENTE</button>
         </div>
       </div>
     </div>
@@ -125,14 +126,13 @@
 <script>
   let graficoRadar = null;
   let intervaloCooldownBotao = null;
-  const tempoCooldownMilissegundos = 10 * 60 * 1000;
-  let chaveResultadoQuiz = '';
   let chaveCooldownQuiz = '';
-  const acertosPorCategoria = { poderesPsiquicos: 0, espiritos: 0, organizacoes: 0, personagens: 0 };
+  let chaveResultadoQuiz = '';
+  let acertosPorCategoria = { poderesPsiquicos: 0, espiritos: 0, organizacoes: 0, personagens: 0 };
 
   function iniciarTelaUltimaTentativa() {
     configurarChavesStorageQuiz();
-    carregarResultado();
+    carregarUltimaTentativa();
     iniciarTimerCooldownBotao();
   }
 
@@ -145,177 +145,98 @@
     chaveCooldownQuiz = `quizCooldownAte_${idUsuarioLogado}`;
   }
 
-  function obterNumeroOuZero(valor) {
-    const numero = Number(valor);
-    if (Number.isNaN(numero)) {
-      return 0;
-    }
-    return numero;
-  }
-
-  function obterCampoResumoComFallback(objeto, chaveNova, chaveAntiga) {
-    if (!objeto) {
-      return 0;
-    }
-    if (objeto[chaveNova] !== undefined && objeto[chaveNova] !== null) {
-      return obterNumeroOuZero(objeto[chaveNova]);
-    }
-    return obterNumeroOuZero(objeto[chaveAntiga]);
-  }
-
-  function obterMensagemResultadoPorPercentual(percentual) {
-    if (percentual <= 30) {
-      return { mensagem: 'Parece que você precisa reforçar seus estudos.', classe: 'subtitle-danger' };
-    }
-    if (percentual > 30 && percentual < 90) {
-      return { mensagem: 'Bom desempenho, mas ainda dá para evoluir.', classe: 'subtitle-warning' };
-    }
-    return { mensagem: 'Excelente! Você está pronto para as operações.', classe: 'subtitle-success' };
-  }
-
-  function normalizarTextoCorrompido(texto) {
-    if (!texto) {
-      return texto;
-    }
-
-    let textoNormalizado = texto;
-    const mapa = {
-      'Ã¡': 'á', 'Ãà': 'à', 'Ã¢': 'â', 'Ã£': 'ã', 'Ãä': 'ä',
-      'Ãé': 'é', 'Ãè': 'è', 'Ãê': 'ê',
-      'Ãí': 'í', 'Ãì': 'ì',
-      'Ãó': 'ó', 'Ãò': 'ò', 'Ãô': 'ô', 'Ãõ': 'õ', 'Ãö': 'ö',
-      'Ãú': 'ú', 'Ãù': 'ù', 'Ãü': 'ü',
-      'Ãç': 'ç',
-      'ÃÁ': 'Á', 'ÃÀ': 'À', 'ÃÂ': 'Â', 'ÃÃ': 'Ã', 'ÃÄ': 'Ä',
-      'ÃÉ': 'É', 'ÃÈ': 'È', 'ÃÊ': 'Ê',
-      'ÃÍ': 'Í', 'ÃÌ': 'Ì',
-      'ÃÓ': 'Ó', 'ÃÒ': 'Ò', 'ÃÔ': 'Ô', 'ÃÕ': 'Õ', 'ÃÖ': 'Ö',
-      'ÃÚ': 'Ú', 'ÃÙ': 'Ù', 'ÃÜ': 'Ü',
-      'ÃÇ': 'Ç',
-      'Âº': 'º', 'Âª': 'ª', 'Â°': '°',
-      'â€“': '–', 'â€”': '—', 'â€œ': '“', 'â€': '”', 'â€™': '’', 'â€¢': '•'
-    };
-
-    const chaves = Object.keys(mapa);
-    for (let i = 0; i < chaves.length; i++) {
-      const chave = chaves[i];
-      textoNormalizado = textoNormalizado.split(chave).join(mapa[chave]);
-    }
-
-    textoNormalizado = textoNormalizado.split('Â').join('');
-    return textoNormalizado;
-  }
-
-  function recuperarResultadoFinalDoStorage() {
-    const resultadoSalvoTexto = localStorage.getItem(chaveResultadoQuiz);
-    if (!resultadoSalvoTexto) {
-      return null;
-    }
-    try {
-      return JSON.parse(resultadoSalvoTexto);
-    } catch (erro) {
-      localStorage.removeItem(chaveResultadoQuiz);
-      return null;
-    }
-  }
-
-  function buscarJsonOuNulo(url) {
-    return fetch(url, {
-      method: 'GET',
-      headers: { 'Content-Type': 'application/json' }
-    }).then(function (resposta) {
-      if (resposta.status === 204) {
-        return null;
-      }
-      if (!resposta.ok) {
-        throw new Error('Erro ao buscar dados do exame.');
-      }
-      return resposta.json();
-    });
-  }
-
-  function montarResultadoComDadosBanco() {
+  function carregarUltimaTentativa() {
     const idUsuario = sessionStorage.ID_USUARIO;
+
     if (!idUsuario) {
-      return Promise.resolve(null);
-    }
-
-    return buscarJsonOuNulo(`/exames/ultima-tentativa/${idUsuario}`).then(function (resultado) {
-      if (!resultado || resultado.length === 0) {
-        return null;
-      }
-
-      const ultimaTentativaUsuario = resultado[0];
-      const percentual = obterNumeroOuZero(ultimaTentativaUsuario.perc_acerto);
-      const resumoMensagem = obterMensagemResultadoPorPercentual(percentual);
-
-      return {
-        pontuacaoFinal: obterNumeroOuZero(ultimaTentativaUsuario.acertos_totais),
-        quantidadeDeQuestoes: 20,
-        percentual: Math.round(percentual),
-        mensagemFinal: resumoMensagem.mensagem,
-        classeMensagemFinal: resumoMensagem.classe,
-        acertosPorCategoria: {
-          poderesPsiquicos: obterCampoResumoComFallback(ultimaTentativaUsuario, 'acertos_poderes_psiquicos', 'acertos_paranormal'),
-          espiritos: obterCampoResumoComFallback(ultimaTentativaUsuario, 'acertos_espiritos', 'acertos_investigacao'),
-          organizacoes: obterCampoResumoComFallback(ultimaTentativaUsuario, 'acertos_organizacoes', 'acertos_contencao'),
-          personagens: obterCampoResumoComFallback(ultimaTentativaUsuario, 'acertos_personagens', 'acertos_estrategia')
-        }
-      };
-    });
-  }
-
-  function carregarResultado() {
-    const resultadoSalvo = recuperarResultadoFinalDoStorage();
-
-    if (resultadoSalvo) {
-      preencherResultado(resultadoSalvo);
+      subtitulo_topo_quiz.innerHTML = 'Nenhuma tentativa encontrada. Realize o exame para ver o resultado.';
+      subtitulo_topo_quiz.className = 'subtitle-warning';
       return;
     }
 
-    montarResultadoComDadosBanco().then(function (resultadoBanco) {
-      if (!resultadoBanco) {
+    fetch(`/exames/quiz-ultima-tentativa/${idUsuario}`, { cache: 'no-store' }).then(function (resposta) {
+      if (resposta.status === 204) {
+        return null;
+      }
+
+      if (!resposta.ok) {
+        throw new Error('Erro ao buscar dados da última tentativa.');
+      }
+
+      return resposta.json();
+
+    }).then(function (resultado) {
+      if (!resultado) {
         subtitulo_topo_quiz.innerHTML = 'Nenhuma tentativa encontrada. Realize o exame para ver o resultado.';
         subtitulo_topo_quiz.className = 'subtitle-warning';
         return;
       }
-      preencherResultado(resultadoBanco);
+
+      plotarResultadoQuizUltimaTentativa(resultado);
+
     }).catch(function () {
       subtitulo_topo_quiz.innerHTML = 'Não foi possível carregar os dados da última tentativa.';
       subtitulo_topo_quiz.className = 'subtitle-danger';
     });
   }
 
-  function preencherResultado(resultadoSalvo) {
-    acertosPorCategoria.poderesPsiquicos = obterCampoResumoComFallback(resultadoSalvo.acertosPorCategoria, 'poderesPsiquicos', 'paranormal');
-    acertosPorCategoria.espiritos = obterCampoResumoComFallback(resultadoSalvo.acertosPorCategoria, 'espiritos', 'investigacao');
-    acertosPorCategoria.organizacoes = obterCampoResumoComFallback(resultadoSalvo.acertosPorCategoria, 'organizacoes', 'contencao');
-    acertosPorCategoria.personagens = obterCampoResumoComFallback(resultadoSalvo.acertosPorCategoria, 'personagens', 'estrategia');
+  function plotarResultadoQuizUltimaTentativa(dados) {
+    let acertos = dados.acertosPorCategoria;
 
-    const mensagemFinalNormalizada = normalizarTextoCorrompido(resultadoSalvo.mensagemFinal);
-
-    if (resultadoSalvo.mensagemFinal !== mensagemFinalNormalizada) {
-      resultadoSalvo.mensagemFinal = mensagemFinalNormalizada;
-      localStorage.setItem(chaveResultadoQuiz, JSON.stringify(resultadoSalvo));
+    if (!acertos) {
+      acertos = {
+        poderesPsiquicos: 0,
+        espiritos: 0,
+        organizacoes: 0,
+        personagens: 0
+      };
     }
 
-    subtitulo_topo_quiz.innerHTML = mensagemFinalNormalizada;
-    subtitulo_topo_quiz.className = resultadoSalvo.classeMensagemFinal;
+    acertosPorCategoria.poderesPsiquicos = Number(acertos.poderesPsiquicos);
+    acertosPorCategoria.espiritos = Number(acertos.espiritos);
+    acertosPorCategoria.organizacoes = Number(acertos.organizacoes);
+    acertosPorCategoria.personagens = Number(acertos.personagens);
 
-    span_pontuacao_final.innerHTML = `${resultadoSalvo.pontuacaoFinal} / ${resultadoSalvo.quantidadeDeQuestoes}`;
-    span_percentual_final.innerHTML = `${resultadoSalvo.percentual}%`;
+    let percentual = Number(dados.percentual);
+    if (Number.isNaN(percentual)) {
+      percentual = 0;
+    }
+
+    let mensagemFinal = '';
+    let classeMensagemFinal = '';
+
+    if (percentual <= 30) {
+      mensagemFinal = 'Parece que você precisa reforçar seus estudos.';
+      classeMensagemFinal = 'subtitle-danger';
+    } else if (percentual > 30 && percentual < 90) {
+      mensagemFinal = 'Bom desempenho, mas ainda dá para evoluir.';
+      classeMensagemFinal = 'subtitle-warning';
+    } else {
+      mensagemFinal = 'Excelente! Você está pronto para as operações.';
+      classeMensagemFinal = 'subtitle-success';
+    }
+
+    subtitulo_topo_quiz.innerHTML = mensagemFinal;
+    subtitulo_topo_quiz.className = classeMensagemFinal;
+
+    span_pontuacao_final.innerHTML = `${dados.pontuacaoFinal} / 20`;
+    span_percentual_final.innerHTML = `${percentual}%`;
     acerto_poderes_psiquicos.innerHTML = `${acertosPorCategoria.poderesPsiquicos}/5`;
     acerto_espiritos.innerHTML = `${acertosPorCategoria.espiritos}/5`;
     acerto_organizacoes.innerHTML = `${acertosPorCategoria.organizacoes}/5`;
     acerto_personagens.innerHTML = `${acertosPorCategoria.personagens}/5`;
 
-    renderizarGraficoRadar();
+    plotarGraficoQuizUltimaTentativa();
   }
 
-  function renderizarGraficoRadar() {
+  function plotarGraficoQuizUltimaTentativa() {
     if (graficoRadar) {
       graficoRadar.destroy();
     }
+
+    let data = [
+      acertosPorCategoria.poderesPsiquicos, acertosPorCategoria.espiritos, acertosPorCategoria.organizacoes, acertosPorCategoria.personagens
+    ]
 
     graficoRadar = new Chart(radar_categorias, {
       type: 'radar',
@@ -323,7 +244,7 @@
         labels: ['Poderes Psíquicos', 'Espíritos', 'Organizações', 'Personagens'],
         datasets: [{
           label: 'Acertos por categoria',
-          data: [acertosPorCategoria.poderesPsiquicos, acertosPorCategoria.espiritos, acertosPorCategoria.organizacoes, acertosPorCategoria.personagens],
+          data,
           fill: true,
           backgroundColor: 'rgba(210, 80, 255, 0.2)',
           borderColor: '#D250FF',
@@ -357,7 +278,19 @@
   function formatarTempo(totalSegundos) {
     const minutos = Math.floor(totalSegundos / 60);
     const segundos = totalSegundos % 60;
-    return `${String(minutos).padStart(2, '0')}:${String(segundos).padStart(2, '0')}`;
+
+    let textoMinutos = String(minutos);
+    let textoSegundos = String(segundos);
+
+    if (minutos < 10) {
+      textoMinutos = '0' + minutos;
+    }
+
+    if (segundos < 10) {
+      textoSegundos = '0' + segundos;
+    }
+
+    return textoMinutos + ':' + textoSegundos;
   }
 
   function recuperarCooldownDoStorage() {

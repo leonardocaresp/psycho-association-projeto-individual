@@ -301,7 +301,19 @@
   function formatarTempo(totalSegundos) {
     const minutos = Math.floor(totalSegundos / 60);
     const segundos = totalSegundos % 60;
-    return `${String(minutos).padStart(2, '0')}:${String(segundos).padStart(2, '0')}`;
+
+    let textoMinutos = String(minutos);
+    let textoSegundos = String(segundos);
+
+    if (minutos < 10) {
+      textoMinutos = '0' + minutos;
+    }
+
+    if (segundos < 10) {
+      textoSegundos = '0' + segundos;
+    }
+
+    return textoMinutos + ':' + textoSegundos;
   }
 
   function atualizarTempoQuiz() {

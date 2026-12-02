@@ -198,14 +198,13 @@
 
     function trocarEndpoint() {
         let painel = select_dashboard.value
+        let idUsuario = sessionStorage.ID_USUARIO
         let endpoint;
 
         if (endpoint != '/painel/individual/' && painel == 'individual') {
-            endpoint = '/painel/individual/' + sessionStorage.ID_USUARIO;
-            console.log('Painel INDIVIDUAL')
+            endpoint = '/painel/individual/' + idUsuario;
         } else if (endpoint != '/painel/geral/' && painel == 'geral') {
             endpoint = '/painel/geral/';
-            console.log('Painel GERAL')
         }
 
         return endpoint;

@@ -60,7 +60,7 @@
 }
 
 .spirit-info .enemy {
-    height: 400px;
+    height: 300px;
     animation-name: float;
     animation-direction: alternate;
     animation-duration: 5s;
