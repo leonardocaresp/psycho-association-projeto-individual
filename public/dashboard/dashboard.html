@@ -235,29 +235,7 @@
                         plotarGrafico(resposta);
 
                     });
-                } else {
-                    resposta = {
-                        ocorrencias: {
-                            total: 0,
-                            em_investigacao: 0,
-                            resolvido: 0,
-                            sem_explicacao: 0,
-                            poderes_psiquicos: 0,
-                            espiritos_possessoes: 0,
-                            organizacoes_psiquicas: 0,
-                            fenomenos_anomalos: 0
-                        },
-
-                        percentuais: {
-                            em_investigacao: 0,
-                            resolvidos: 0,
-                            sem_explicacao: 0
-                        }
-                    }
-
-                    plotarGrafico(resposta);
                 }
-
             } else {
                 console.error('Nenhum dado encontrado ou erro na API');
             }
@@ -294,7 +272,7 @@
         console.log('Estes dados foram recebidos pela funcao "obterDadosGrafico" e passados para "plotarGrafico":')
         console.log(resposta)
 
-        var ocorrencias = {
+        let ocorrencias = {
             total: 0,
             em_investigacao: 0,
             resolvido: 0,
@@ -305,15 +283,31 @@
             fenomenos_anomalos: 0
         };
 
-        var percentuais = {
+        let percentuais = {
             em_investigacao: 0,
             resolvidos: 0,
             sem_explicacao: 0
         };
 
+        let ocorrenciasMensais = {
+            janeiro: 0,
+            fevereiro: 0,
+            marco: 0,
+            abril: 0,
+            maio: 0,
+            junho: 0,
+            julho: 0,
+            agosto: 0,
+            setembro: 0,
+            outubro: 0,
+            novembro: 0,
+            dezembro: 0
+        };
+
         if (resposta) {
             ocorrencias = resposta.ocorrencias;
             percentuais = resposta.percentuais;
+            ocorrenciasMensais = resposta.ocorrenciasMensais;
         }
 
         // Inserindo valores recebidos em estrutura para plotar o gráfico
@@ -432,15 +426,21 @@
         chartRegistros = new Chart(grafico_registros, {
             type: 'line',
             data: {
-                labels: ['Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov'],
+                labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
                 datasets: [{
                     data: [
-                        ocorrencias.total,
-                        ocorrencias.total,
-                        ocorrencias.total,
-                        ocorrencias.total,
-                        ocorrencias.total,
-                        ocorrencias.total
+                        ocorrenciasMensais.janeiro,
+                        ocorrenciasMensais.fevereiro,
+                        ocorrenciasMensais.marco,
+                        ocorrenciasMensais.abril,
+                        ocorrenciasMensais.maio,
+                        ocorrenciasMensais.junho,
+                        ocorrenciasMensais.julho,
+                        ocorrenciasMensais.agosto,
+                        ocorrenciasMensais.setembro,
+                        ocorrenciasMensais.outubro,
+                        ocorrenciasMensais.novembro,
+                        ocorrenciasMensais.dezembro
                     ],
                     borderColor: '#E22672'
                 }]

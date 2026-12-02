@@ -318,9 +318,11 @@
   function iniciarJogo(id) {
     ocorrenciaJogando = id
     fecharPopup()
-    top_container.innerHTML = ''
-    bottom_container.innerHTML = `<div id="div_contador_espiritos">0</div>
-      <div id="timer"></div>`
+    
+    top_container.innerHTML = `<div id="div_contador_espiritos">0</div>
+      <div><i class="material-icons" style="margin-right: 12px">timer</i><span id="timer"></span></div>`
+
+    bottom_container.innerHTML = ''
 
     bottom_container.classList.add('centraliza')
 
@@ -431,7 +433,6 @@
     const idUsuarioLogado = String(sessionStorage.ID_USUARIO || '');
 
     if (lista.length === 0) {
-      ocorrencias_container.innerHTML = '<p class="empty-message">Nenhuma ocorrência encontrada.</p>';
       return;
     }
 
@@ -440,9 +441,6 @@
       const card = document.createElement('div');
       card.className = 'ocorrencia-card';
       const ehCriador = String(ocorrencia.fk_usuario) === idUsuarioLogado;
-
-      const classeTipo = obterClasseTipo(ocorrencia.classificacao);
-      const classeStatus = obterClasseStatus(ocorrencia.status);
 
       card.innerHTML = `
            <span> #${ocorrencia.idOcorrencia} </span>
@@ -458,61 +456,4 @@
       ocorrencias_container.appendChild(card);
     }
   }
-
-  function obterClasseTipo(classificacao) {
-    if (classificacao === 'Espíritos e Possessões') {
-      return 'green-bkg';
-    }
-
-    if (classificacao === 'Organizações Psíquicas') {
-      return 'blue-bkg';
-    }
-
-    if (classificacao === 'Fenômenos Anômalos') {
-      return 'yellow-bkg';
-    }
-
-    return 'purple-bkg';
-  }
-
-  function obterClasseStatus(status) {
-    if (status === 'Em investigação') {
-      return 'em-andamento';
-    }
-
-    if (status === 'Resolvido') {
-      return 'resolvido';
-    }
-
-    return 'sem-explicacao';
-  }
-
-  function escapeHtml(texto) {
-    const textoSeguro = (texto || '').toString();
-
-    return textoSeguro.replace(/[&<>"']/g, function (caractere) {
-      if (caractere === '&') {
-        return '&amp;';
-      }
-
-      if (caractere === '<') {
-        return '&lt;';
-      }
-
-      if (caractere === '>') {
-        return '&gt;';
-      }
-
-      if (caractere === '"') {
-        return '&quot;';
-      }
-
-      return '&#039;';
-    });
-  }
-
-
-
-
-
 </script>

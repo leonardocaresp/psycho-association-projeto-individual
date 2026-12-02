@@ -153,8 +153,6 @@ GROUP BY ano;
 
 SELECT * FROM vw_ocorrencias_mensais;
 
-
-
 CREATE VIEW vw_perc_status_geral AS
 SELECT
     IF(total = 0, 0, ROUND(resolvido / total * 100, 2)) AS resolvidos,
@@ -204,7 +202,8 @@ INSERT INTO usuario (id, nome, email, senha) VALUES
 (7, 'Gabriel Lima', 'gabriel@email.com', 'teste123'),
 (8, 'Camila Aoki', 'camila@email.com', 'teste123'),
 (9, 'Henrique Rocha', 'henrique@email.com', 'teste123'),
-(10, 'Sofia Matsuda', 'sofia@email.com', 'teste123');
+(10, 'Sofia Matsuda', 'sofia@email.com', 'teste123'),
+(11, 'Leonardo Cardoso', 'leo@gmail.com', 'Feijao@10');
 
 INSERT INTO ocorrencia
     (titulo, classificacao, status, local, descricao, fk_usuario, dt_ocorrencia)
@@ -321,5 +320,6 @@ VALUES
 (1, 1, 1, 1, 10, '2026-07-18 14:00:00'),
 (2, 1, 2, 2, 10, '2026-08-18 18:00:00'),
 (1, 2, 2, 3, 10, '2026-10-18 15:00:00'),
-(3, 2, 2, 3, 10, '2026-11-23 19:00:00');
-
+(3, 2, 2, 3, 10, '2026-11-23 19:00:00'),
+(4, 3, 5, 5, 11, '2026-12-01 14:00:00'),
+(5, 5, 5, 5, 11, '2026-12-02 13:00:00');
