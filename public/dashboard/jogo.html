@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
 </head>
 
-<body onload="apagarCarregamento(); validarSessao();">
+<body onload="apagarCarregamento(); validarSessao(); listarOcorrencias(); resetarJogo();">
   <header>
     <div class="icon">
       <img src="../assets/icon/psycho-association-logo.svg">
@@ -83,7 +83,7 @@
     {
       vida: 50,
       imagem: '../assets/imgs/spirit-2.png',
-      teclas: ['WASD', 'ksdf', 'fska', 'kcsa'],
+      teclas: ['WASD', 'ssdd', 'assa', 'wssw'],
       timer: 6
     },
     {
@@ -91,6 +91,12 @@
       imagem: '../assets/imgs/spirit-1.png',
       teclas: ['WAASSSD', 'SDSAW', 'SDSSSSA', 'AWDS'],
       timer: 10
+    },
+    {
+      vida: 150,
+      imagem: '../assets/imgs/spirit-3.png',
+      teclas: ['WASDWASD', 'DSAWDSAW', 'SSAAWWDD', 'AAWWDDSS', 'AWWWWWS', 'ASDDDDD'],
+      timer: 20
     }
   ]
 
@@ -140,7 +146,7 @@
             //se eu terminei o combo e dei um hit
             if (teclasDigitadas == teclasAtuais.toUpperCase()) {
               setTimeout(() => {
-                const inimigo = document.querySelector('.enemy')
+                const inimigo = document.querySelector('.spirit-info')
                 inimigo.classList.add('tremida-elemento')
                 setTimeout(() => {
                   inimigo.classList.remove('tremida-elemento')
@@ -253,9 +259,12 @@
 
     containerInferior.innerHTML += `<div class="card">
         <div class="spirit-info">
-          <span>Espírito ${contadorEspiritos + 1}</span>
+          <span>ESPÍRITO ${contadorEspiritos + 1}</span>
           <div class="barra-vida"><progress max="${vidaEspirito}" value="${vidaEspirito}" id="vida_espirito"></progress> </div>
           <img src="${imagemEspirito}" class="enemy">
+        </div>
+        <div class='acerte-sequencia'>
+          - ACERTE A SEQUÊNCIA -
         </div>
         <div class="keys-order" id="div_keys">
 
@@ -275,38 +284,9 @@
 
 
   function recarregarEspiritosRestantes() {
-    div_contador_espiritos.innerHTML = `Espíritos restantes: ${qtdEspiritosRestantes}`
+    div_contador_espiritos.innerHTML = qtdEspiritosRestantes
   }
 
-  function infosJogo(id, titulo, local) {
-    selecionandoEspiritos()
-    const espiritos = qtdEspiritosRestantes
-    const popup = document.createElement('div');
-
-    popup.addEventListener('click', (event) => {
-      if (event.target == popup) {
-        fecharPopup()
-      }
-    })
-
-    popup.classList.add('popup-container');
-    popup.innerHTML = `<div class="popup">
-                          <div>
-                            <h2>${titulo}</h2>
-                            <h3>${local}</h3>
-                          </div>
-                          <div>
-                            <h4>Informações da missão (muda ao sair desta tela):</h4>
-                            <p>Espíritos a derrotar: ${espiritos}</p>
-                            <p>Tempo necessário: ${tempoRestante}s</p>
-                          </div>
-                          <div class="buttons-container">
-                            <button class="jogar" onclick="iniciarJogo(${id})">RESOLVER PROBLEMA</button>
-                            <button class="voltar" onclick="fecharPopup()">VOLTAR</button>
-                          </div>         
-                      </div>`
-    document.body.appendChild(popup);
-  }
 
   function fecharPopup() {
     const popup = document.querySelector('.popup-container');
@@ -318,9 +298,9 @@
   function iniciarJogo(id) {
     ocorrenciaJogando = id
     fecharPopup()
-    
-    top_container.innerHTML = `<div id="div_contador_espiritos">0</div>
-      <div><i class="material-icons" style="margin-right: 12px">timer</i><span id="timer"></span></div>`
+
+    top_container.innerHTML = `<div class="spirits-counter">ESPÍRITOS RESTANTES: <span id="div_contador_espiritos">0</span></div>
+      <div class="timer-container">TEMPO RESTANTE: <span id="timer"></span>s</div>`
 
     bottom_container.innerHTML = ''
 
@@ -351,9 +331,9 @@
 
     clearInterval(mudarTimer)
 
+    //ganhei
     if (qtdEspiritosRestantes <= 0) {
       console.log('Você derrotou todos os espíritos!')
-      qtdEspiritosRestantes = 0
 
       const idOcorrencia = ocorrenciaJogando
 
@@ -368,22 +348,65 @@
 
           return null;
         })
-        .then(function () {
-          fecharPopup();
-          listarOcorrencias();
-        })
         .catch(function (erro) {
           console.log('#ERRO:', erro);
           alert('Não foi possível resolver a ocorrência.');
         });
+      
+        // popup vitoria
+      const popup = document.createElement('div');
 
+      popup.addEventListener('click', (event) => {
+        if (event.target == popup) {
+          fecharPopup()
+        }
+      })
+
+      popup.classList.add('popup-container');
+      popup.innerHTML = `<div class="popup">
+                          <div>
+                            <h3>Você derrotou todos os ${espiritosSelecionados.length} espíritos!</h3>
+                            <h4>Tempo restante: ${tempoRestante}s</h4>
+                          </div>
+                          <div>
+                            A ocorrência foi atualizada para: <b style="color: var(--verde-claro);">RESOLVIDA.</b>
+                          </div>       
+                          <button class="jogar" onclick="recarregarPagina(); fecharPopup();">
+                            VOLTAR AO MAPA
+                          </button>
+                      </div>`
+      document.body.appendChild(popup);
+      
+      //perdi
     } else {
       console.log('Você falhou!')
       document.querySelector('.card').remove()
+
+
+      const popup = document.createElement('div');
+
+      popup.addEventListener('click', (event) => {
+        if (event.target == popup) {
+          fecharPopup()
+        }
+      })
+
+      popup.classList.add('popup-container');
+      popup.innerHTML = `<div class="popup">
+                          <div>
+                            <h3>Você <span style="color: var(--vermelho); font-size: 28px; font-weight: 500;">não conseguiu</span> resolver a ocorrência.</h3>
+                          </div>
+                          <button class="jogar" onclick="recarregarPagina(); fecharPopup();">
+                            VOLTAR AO MAPA
+                          </button>     
+                      </div>`
+      document.body.appendChild(popup);
     }
-
+    resetarJogo()
     console.log('Espiritos Derrotados: ' + espiritosDerrotados)
+  }
 
+  function resetarJogo() {
     espiritosSelecionados = []
     arrayTeclas = []
     teclasAtuais = ''
@@ -393,7 +416,20 @@
     document.removeEventListener('keyup', mecanicaTeclar)
   }
 
-  listarOcorrencias()
+  function recarregarPagina() {
+    document.querySelector('main').innerHTML = `<div class="top-container" id="top_container">
+      <div>
+        <h2>EXORCISE OS ESPÍRITOS</h2>
+        <h3>Vá até o local de suas ocorrências de espíritos não resolvidas e resolva o problema.</h3>
+      </div>
+    </div>
+
+
+    <div class="bottom-container" id="bottom_container">
+      <div class="ocorrencias-container" id="ocorrencias_container"></div>
+    </div>`
+    listarOcorrencias()
+  }
 
   function listarOcorrencias() {
     const idUsuario = sessionStorage.ID_USUARIO;
@@ -432,22 +468,21 @@
     ocorrencias_container.innerHTML = '';
     const idUsuarioLogado = String(sessionStorage.ID_USUARIO || '');
 
-    if (lista.length === 0) {
-      return;
-    }
-
     for (let i = 0; i < lista.length; i++) {
       const ocorrencia = lista[i];
       const card = document.createElement('div');
       card.className = 'ocorrencia-card';
       const ehCriador = String(ocorrencia.fk_usuario) === idUsuarioLogado;
 
+      const classeTipo = obterClasseTipo(ocorrencia.classificacao);
+      const classeStatus = obterClasseStatus(ocorrencia.status);
+
       card.innerHTML = `
            <span> #${ocorrencia.idOcorrencia} </span>
       `;
 
       card.addEventListener('click', () => {
-        infosJogo(ocorrencia.idOcorrencia, ocorrencia.titulo.toString(), ocorrencia.local.toString())
+        infosJogo(ocorrencia.idOcorrencia, ocorrencia.titulo.toString(), ocorrencia.local.toString(), ocorrencia.descricao.toString())
       })
 
       card.style.left = `${Math.random() * 1200 + 200}px`
@@ -456,4 +491,103 @@
       ocorrencias_container.appendChild(card);
     }
   }
+
+  function infosJogo(id, titulo, local, descricao) {
+    selecionandoEspiritos()
+    const espiritos = qtdEspiritosRestantes
+
+    let corEspiritos
+
+    if (espiritos < 3) {
+      corEspiritos = 'var(--verde-claro)'
+    } else if (espiritos < 7) {
+      corEspiritos = 'var(--laranja)'
+    } else {
+      corEspiritos = 'var(--vermelho)'
+    }
+
+    const popup = document.createElement('div');
+
+    popup.addEventListener('click', (event) => {
+      if (event.target == popup) {
+        fecharPopup()
+      }
+    })
+
+    popup.classList.add('popup-container');
+    popup.innerHTML = `<div class="popup">
+                          <div>
+                            <h2>${titulo.toUpperCase()}</h2>
+                            <h3>${local}</h3>
+                            <p>${descricao}</p>
+                          </div>
+                          <div>
+                            <p>Espíritos: <span style="font-size: 24px; font-weight: 600; color: ${corEspiritos};">${espiritos}</span></p>
+                            <p>Tempo necessário: <span style="font-size: 24px; font-weight: 600;">${tempoRestante}</span>s</p>
+                          </div>
+                          <div class="buttons-container">
+                            <button class="jogar" onclick="iniciarJogo(${id})">RESOLVER PROBLEMA</button>
+                            <button class="voltar" onclick="fecharPopup(); resetarJogo()">VOLTAR</button>
+                          </div>         
+                      </div>`
+    document.body.appendChild(popup);
+  }
+
+
+  function obterClasseTipo(classificacao) {
+    if (classificacao === 'Espíritos e Possessões') {
+      return 'green-bkg';
+    }
+
+    if (classificacao === 'Organizações Psíquicas') {
+      return 'blue-bkg';
+    }
+
+    if (classificacao === 'Fenômenos Anômalos') {
+      return 'yellow-bkg';
+    }
+
+    return 'purple-bkg';
+  }
+
+  function obterClasseStatus(status) {
+    if (status === 'Em investigação') {
+      return 'em-andamento';
+    }
+
+    if (status === 'Resolvido') {
+      return 'resolvido';
+    }
+
+    return 'sem-explicacao';
+  }
+
+  function escapeHtml(texto) {
+    const textoSeguro = (texto || '').toString();
+
+    return textoSeguro.replace(/[&<>"']/g, function (caractere) {
+      if (caractere === '&') {
+        return '&amp;';
+      }
+
+      if (caractere === '<') {
+        return '&lt;';
+      }
+
+      if (caractere === '>') {
+        return '&gt;';
+      }
+
+      if (caractere === '"') {
+        return '&quot;';
+      }
+
+      return '&#039;';
+    });
+  }
+
+
+
+
+
 </script>

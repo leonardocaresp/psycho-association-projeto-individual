@@ -39,7 +39,7 @@ function listarJogo(idUsuario) {
         FROM ocorrencia o
             INNER JOIN usuario u
                 ON o.fk_usuario = u.id
-                WHERE fk_usuario = '${idUsuario}' AND status != 'Resolvido'
+                WHERE status != 'Resolvido' AND classificacao = 'Espíritos e Possessões'
         ORDER BY o.id DESC;
     `;
 

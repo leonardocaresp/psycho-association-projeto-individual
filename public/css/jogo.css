@@ -27,7 +27,21 @@
     row-gap: 24px;
     flex-direction: column;
     align-items: center;
+    justify-content: space-between;
     box-sizing: border-box;
+    animation-name: appear-bottom;
+    animation-iteration-count: 1;
+    animation-duration: 0.5s;
+}
+
+@keyframes appear-bottom {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  } to {
+    transform: translateY(0px);
+    opacity: 1;
+  }
 }
 
 .spirit-info {
@@ -40,18 +54,18 @@
 }
 
 .spirit-info span {
-  color: var(--rosa-choque);
+  color: var(--azul-escuro);
   font-size: 24px;
   font-weight: 600;
 }
 
 .spirit-info .enemy {
     height: 400px;
-    /* animation-name: float;
+    animation-name: float;
     animation-direction: alternate;
-    animation-duration: 2s;
+    animation-duration: 5s;
     animation-timing-function: linear;
-    animation-iteration-count: infinite; */
+    animation-iteration-count: infinite; 
 }
 
 @keyframes float {
@@ -74,7 +88,6 @@
     width: auto;
     column-gap: 24px;
     padding: 24px 80px;
-    margin-top: auto;
     background-color: var(--azul-escuro);
 
     clip-path: polygon(8% 0%, 92% 0%, 100% 100%, 0% 100% );
@@ -125,7 +138,7 @@ progress::-moz-progress-bar {
 
 .key-wrong {
     opacity: 1;
-    background-color: red;
+    background-color: var(--vermelho);
     color: white;
     animation-name: diminui;
     animation-duration: 0.2s;
@@ -303,5 +316,24 @@ progress::-moz-progress-bar {
 
 .popup .buttons-container {
     display: flex;
+    justify-content: space-between;
     column-gap: 24px;
+}
+
+.spirits-counter .timer-container{
+  font-size: 28px;
+  padding: 6px 18px;
+  background-color: var(--azul-escuro);
+  color: white;
+}
+
+.timer-container span, .spirits-counter span {
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.acerte-sequencia {
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--rosa-choque);
 }

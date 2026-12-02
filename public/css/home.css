@@ -282,12 +282,15 @@ p {
     width: max-content;
     flex-shrink: 0;
     animation: scroll 15s linear infinite;
+    column-gap: 38px;
+    pointer-events: none;
 }
 
 .divisoria-row .content {
     display: flex;
     gap: 40px;
-    padding-right: 40px;
+    min-width: 100vw;
+    justify-content: space-around;
     flex-shrink: 0;
 }
 
@@ -334,7 +337,8 @@ p {
 }
 
 .about-text h3 {
-    color: var(--azul-claro);
+    color: var(--azul-escuro);
+    opacity: 0.7;
 }
 
 .about-text h2 {
@@ -354,6 +358,7 @@ p {
     display: flex;
     align-items: center;
     position: relative;
+    margin-bottom: 24px;
 }
 
 .bridge-icon {
@@ -367,7 +372,7 @@ p {
     position: absolute;
     width: 100%;
     max-width: 2000px;
-    top: 75%;
+    top: 80%;
     z-index: -100;
 }
 
@@ -377,7 +382,6 @@ p {
     width: 100%;
     display: flex;
     justify-content: center;
-    padding-bottom: 45px;
 }
 
 .universe-content {
@@ -544,7 +548,8 @@ p {
 }
 
 .call-text h3 {
-    color: var(--azul-claro);
+    color: var(--azul-escuro);
+    opacity: 0.7;
 }
 
 .call-text h2 {
